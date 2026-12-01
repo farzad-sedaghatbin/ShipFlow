@@ -134,6 +134,20 @@ class RoadmapServiceTest {
   }
 
   @Test
+  void getRoadmapTimeline_ListsEpicsWithoutStartDateSeparately() {
+    Epic undated = Epic.builder().id(99L).name("Brand new epic").project(testProject)
+        .status(testEpic.getStatus()).sortOrder(2)
+        .createdAt(LocalDateTime.now()).updatedAt(LocalDateTime.now()).build();
+    when(epicRepository.findByProjectIdNotDeleted(any())).thenReturn(Arrays.asList(undated));
+
+    RoadmapTimelineDTO result = roadmapService.getRoadmapTimeline(
+        1L, LocalDate.of(2026, 1, 1), LocalDate.of(2026, 12, 31));
+
+    assertThat(result.getOrphanEpics()).isEmpty();
+    assertThat(result.getUndatedEpics()).extracting(e -> e.getName()).containsExactly("Brand new epic");
+  }
+
+  @Test
   void getRoadmapTimeline_ShouldReturnTimelineData() {
     when(initiativeRepository.findByProjectIdAndDateRangeNotDeleted(any(), any(), any()))
         .thenReturn(Arrays.asList(testInitiative));

@@ -1084,6 +1084,26 @@ export default function RoadmapPage() {
                   </div>
               ))}
 
+              {/* Epics without a start date cannot be drawn as a bar — list them so they are not lost */}
+              {timeline?.undatedEpics && timeline.undatedEpics.length > 0 && (
+                <div className="border-t mt-4">
+                  <div className="flex items-center h-10 bg-muted/30 border-b">
+                    <div className="w-72 shrink-0 flex items-center gap-2 px-2">
+                      <span className="text-sm font-medium text-muted-foreground">{t('roadmap.undatedEpics')}</span>
+                      <Badge variant="outline" className="text-[10px]">{timeline.undatedEpics.length}</Badge>
+                    </div>
+                    <div className="flex-1 text-xs text-muted-foreground px-2">{t('roadmap.undatedEpicsHint')}</div>
+                  </div>
+                  {timeline.undatedEpics.map((epic) => (
+                    <div key={epic.id} className="flex items-center h-10 px-2 border-b hover:bg-muted/50 gap-3">
+                      <div className="w-2.5 h-2.5 rounded-full shrink-0" style={{ backgroundColor: getStatusCssColor(getEffectiveStatus(epic.status, epic.progress)) }} />
+                      <Link to={`/epics/${epic.id}/edit`} className="text-sm hover:underline truncate">{epic.name}</Link>
+                      <Badge variant="outline" className="text-[10px] shrink-0">{t(`epics.status.${epic.status.toLowerCase()}`)}</Badge>
+                    </div>
+                  ))}
+                </div>
+              )}
+
               {/* Orphan Epics */}
               {timeline?.orphanEpics && timeline.orphanEpics.length > 0 && (
                 <div className="border-t mt-4">
@@ -1118,7 +1138,8 @@ export default function RoadmapPage() {
 
           {/* Empty state */}
           {(!timeline?.initiatives || timeline.initiatives.length === 0) &&
-           (!timeline?.orphanEpics || timeline.orphanEpics.length === 0) && (
+           (!timeline?.orphanEpics || timeline.orphanEpics.length === 0) &&
+           (!timeline?.undatedEpics || timeline.undatedEpics.length === 0) && (
             <div className="py-8 text-center text-muted-foreground">
               <Target className="h-8 w-8 mx-auto mb-2" />
               <p>{t('roadmap.noItems')}</p>

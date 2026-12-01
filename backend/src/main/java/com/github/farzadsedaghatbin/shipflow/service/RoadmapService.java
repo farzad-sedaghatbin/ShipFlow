@@ -86,6 +86,13 @@ public class RoadmapService {
         .map(e -> toTimelineEpic(e, rootTasksByEpic))
         .forEach(orphanTimelineEpics::add);
 
+    // Epics with no start date can never be drawn (and are dropped by the date filters above),
+    // so a freshly created epic would silently never appear. List them separately instead.
+    List<TimelineEpic> undatedTimelineEpics = projectEpics.stream()
+        .filter(e -> e.getTargetStartDate() == null)
+        .map(e -> toTimelineEpic(e, rootTasksByEpic))
+        .toList();
+
     // Get releases within the date range
     List<Release> releases = releaseRepository.findByProjectIdNotDeleted(projectId).stream()
         .filter(r -> r.getTargetDate() != null &&
@@ -130,6 +137,7 @@ public class RoadmapService {
         .endDate(maxDate)
         .initiatives(timelineInitiatives)
         .orphanEpics(orphanTimelineEpics)
+        .undatedEpics(undatedTimelineEpics)
         .releases(timelineReleases)
         .build();
   }

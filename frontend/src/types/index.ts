@@ -1923,6 +1923,8 @@ export interface RoadmapTimeline {
   endDate: string;
   initiatives: TimelineInitiative[];
   orphanEpics: TimelineEpic[];
+  /** Epics with no start date — not drawable on the timeline, listed separately. */
+  undatedEpics?: TimelineEpic[];
   releases: TimelineRelease[];
 }
 

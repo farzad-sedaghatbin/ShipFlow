@@ -23,13 +23,14 @@ import {
 } from '@/components/ui/dialog';
 import { Combobox } from '@/components/ui/combobox';
 import { Select, SelectContent, SelectItem, SelectTrigger } from '@/components/ui/select';
-import { Task, TaskStatus, TaskPriority, CreateTaskRequest, Cycle, Person, Pitch, Team, Release } from '../types';
+import { Task, TaskStatus, TaskPriority, CreateTaskRequest, Cycle, Person, Pitch, Team, Release, Epic } from '../types';
 import { taskService } from '../services/taskService';
 import { cycleService } from '../services/cycleService';
 import { personService } from '../services/personService';
 import { teamService } from '../services/teamService';
 import { pitchService } from '../services/pitchService';
 import { releaseService } from '../services/releaseService';
+import { epicService } from '../services/epicService';
 import timerService, { WorkLogTimer } from '../services/timerService';
 import { workLogService } from '../services/workLogService';
 import GitHubLinksCard from '../components/GitHubLinksCard';
@@ -89,8 +90,9 @@ export default function TaskDetailPage() {
   const [workLogNote, setWorkLogNote] = useState('');
   const [stoppingTimer, setStoppingTimer] = useState(false);
   const [viewSubtask, setViewSubtask] = useState<Task | null>(null);
-  const [inlineUpdating, setInlineUpdating] = useState<'status' | 'assignee' | 'release' | null>(null);
+  const [inlineUpdating, setInlineUpdating] = useState<'status' | 'assignee' | 'release' | 'epic' | null>(null);
   const [releases, setReleases] = useState<Release[]>([]);
+  const [epics, setEpics] = useState<Epic[]>([]);
 
   // Edit dialog state
   const [editDialogOpen, setEditDialogOpen] = useState(false);
@@ -185,6 +187,17 @@ export default function TaskDetailPage() {
         } catch {
           setReleases([]);
         }
+      }
+      // Epics for the epic picker (root tasks that are not tied to a pitch)
+      if (!response.data.pitchId && !response.data.parentTaskId && response.data.projectId) {
+        try {
+          const epicsRes = await epicService.getByProject(response.data.projectId);
+          setEpics(epicsRes.data);
+        } catch {
+          setEpics([]);
+        }
+      } else {
+        setEpics([]);
       }
     } catch (error: any) {
       console.error('Failed to load task:', error);
@@ -411,6 +424,22 @@ export default function TaskDetailPage() {
       toast.success(t('taskDetailPage.targetReleaseUpdated'));
     } catch (error: any) {
       setTask((current) => (current ? { ...current, ...previous } : current));
+      toast.error(getUserFriendlyError(error));
+    } finally {
+      setInlineUpdating(null);
+    }
+  };
+
+  const handleInlineEpicChange = async (value: string) => {
+    if (!task) return;
+    const newEpicId = value === 'none' ? null : parseInt(value, 10);
+    if (newEpicId === (task.epicId ?? null)) return;
+    setInlineUpdating('epic');
+    try {
+      const response = await taskService.setEpic(task.id, newEpicId);
+      setTask(response.data);
+      toast.success(t('taskDetailPage.epicUpdated'));
+    } catch (error: any) {
       toast.error(getUserFriendlyError(error));
     } finally {
       setInlineUpdating(null);
@@ -687,6 +716,32 @@ export default function TaskDetailPage() {
                   <Link to={`/pitches/${task.pitchId}`} className="hover:underline text-primary">
                     {task.pitchTitle}
                   </Link>
+                </div>
+              </div>
+            )}
+            {epics.length > 0 && (
+              <div>
+                <Label className="text-xs text-muted-foreground">{t('epics.epic')}</Label>
+                <div className="mt-1">
+                  <Select
+                    value={task.epicId ? String(task.epicId) : 'none'}
+                    onValueChange={handleInlineEpicChange}
+                    disabled={inlineUpdating === 'epic'}
+                  >
+                    <SelectTrigger className="h-auto w-auto border-0 px-0 py-0 bg-transparent focus:ring-0 gap-1 font-medium">
+                      {task.epicId ? (
+                        <Badge variant="outline" className="cursor-pointer">{task.epicName}</Badge>
+                      ) : (
+                        <span className="text-muted-foreground">{t('taskDetailPage.noEpic')}</span>
+                      )}
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="none">{t('taskDetailPage.noEpic')}</SelectItem>
+                      {epics.map((epic) => (
+                        <SelectItem key={epic.id} value={String(epic.id)}>{epic.name}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
                 </div>
               </div>
             )}

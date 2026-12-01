@@ -114,13 +114,15 @@ class TaskSoftDeleteTest {
         .linkedTask(testTask).build();
     when(taskRepository.findById(1L)).thenReturn(Optional.of(testTask));
     when(taskRepository.save(any(Task.class))).thenReturn(testTask);
+    testTask.setAutoCreatedScope(linkedScope);
     when(hillChartPointRepository.findByLinkedTaskId(1L)).thenReturn(Optional.of(linkedScope));
 
     // When
     taskService.deleteTask(1L);
 
-    // Then
+    // Then: the task must no longer reference the deleted scope, or the flush fails (HTTP 500)
     verify(hillChartPointRepository).delete(linkedScope);
+    assertThat(testTask.getAutoCreatedScope()).isNull();
   }
 
   @Test

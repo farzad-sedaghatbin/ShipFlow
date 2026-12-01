@@ -37,6 +37,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.util.ReflectionTestUtils;
@@ -112,8 +113,11 @@ class UserServiceTest {
   private void authenticateAsAdmin() {
     User admin = User.builder().id(1L).username("admin").role(UserRole.ADMIN).build();
     lenient().when(userRepository.findByUsername("admin")).thenReturn(Optional.of(admin));
-    SecurityContextHolder.getContext()
-        .setAuthentication(new UsernamePasswordAuthenticationToken("admin", null, List.of()));
+    // A fresh context per call: mutating whatever context is current made this order-dependent in CI
+    // ("No authenticated user") when another test left the holder in a different state.
+    SecurityContext context = SecurityContextHolder.createEmptyContext();
+    context.setAuthentication(new UsernamePasswordAuthenticationToken("admin", null, List.of()));
+    SecurityContextHolder.setContext(context);
   }
 
   @Test
