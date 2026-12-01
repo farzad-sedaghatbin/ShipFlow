@@ -106,16 +106,29 @@ spec:
             periodSeconds: {{ .Values.probes.readiness.periodSeconds }}
           resources:
             {{- toYaml .Values.resources | nindent 12 }}
-          {{- if .Values.persistence.enabled }}
+          {{- if or .Values.persistence.enabled .Values.logPersistence.enabled }}
           volumeMounts:
+            {{- if .Values.persistence.enabled }}
             - name: uploads
               mountPath: {{ .Values.persistence.mountPath }}
+            {{- end }}
+            {{- if .Values.logPersistence.enabled }}
+            - name: logs
+              mountPath: {{ .Values.logPersistence.mountPath }}
+            {{- end }}
           {{- end }}
-      {{- if .Values.persistence.enabled }}
+      {{- if or .Values.persistence.enabled .Values.logPersistence.enabled }}
       volumes:
+        {{- if .Values.persistence.enabled }}
         - name: uploads
           persistentVolumeClaim:
             claimName: {{ include "shipflow.fullname" . }}-uploads
+        {{- end }}
+        {{- if .Values.logPersistence.enabled }}
+        - name: logs
+          persistentVolumeClaim:
+            claimName: {{ include "shipflow.fullname" . }}-logs
+        {{- end }}
       {{- end }}
       {{- with .Values.nodeSelector }}
       nodeSelector:

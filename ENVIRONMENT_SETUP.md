@@ -228,6 +228,20 @@ env:
 - **Heroku**: Use Config Vars
 - **Azure**: Use App Settings
 
+## Application Logs (30-day retention)
+
+ShipFlow writes a rolling log file in addition to stdout, so a problem reported days later can still be diagnosed (container stdout is lost whenever the container is recreated, e.g. on every upgrade).
+
+| Variable | Default | Meaning |
+|---|---|---|
+| `LOG_FILE` | `./logs/shipflow.log` (`/app/logs` in Docker) | Log file path. Set to empty to disable (e.g. when shipping to Elastic/OpenSearch). |
+| `LOG_RETENTION_DAYS` | `30` | Days of rolled files to keep. |
+| `LOG_MAX_FILE_SIZE` | `100MB` | A file also rolls at this size. |
+| `LOG_TOTAL_SIZE_CAP` | `5GB` | Oldest files are deleted past this total. |
+| `LOG_FILE_FORMAT` | _(plain text)_ | `logstash` or `ecs` writes the file as JSON. |
+
+**Mount `/app/logs` as a volume**, or the files are lost with the container: `docker-compose.yml` uses the `logs_data` volume; the Helm chart has `logPersistence`. A hand-written compose file must add `- logs_data:/app/logs` itself. To read the logs: `docker exec shipflow-app ls /app/logs` and `docker exec shipflow-app zcat /app/logs/shipflow.log.2026-12-01.0.gz`.
+
 ## Security Notes
 
 ⚠️ **NEVER commit the `.env` file to git!**

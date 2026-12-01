@@ -136,6 +136,16 @@ persistence:
   size: 10Gi
   mountPath: /app/uploads
 
+# Persistent volume for the rolling application log (default 30 days), so logs
+# survive pod restarts and upgrades. Set LOG_FILE="" under `config` to disable
+# file logging when logs are shipped to Elastic/OpenSearch instead.
+logPersistence:
+  enabled: true
+  storageClass: ""
+  accessMode: ReadWriteOnce
+  size: 5Gi
+  mountPath: /app/logs
+
 nodeSelector: {}
 tolerations: []
 affinity: {}

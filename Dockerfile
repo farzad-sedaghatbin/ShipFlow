@@ -46,8 +46,9 @@ RUN groupadd -r shipflow && useradd -r -g shipflow shipflow
 # Copy the built jar
 COPY --from=backend-builder /app/backend/target/shipflow-*.jar app.jar
 
-# Create uploads directory so the named volume inherits shipflow ownership on first mount
-RUN mkdir -p /app/uploads
+# Create uploads and logs directories so the named volumes inherit shipflow ownership on first mount
+# (/app/logs keeps 30 days of rolling application logs for diagnosis — see LOG_RETENTION_DAYS)
+RUN mkdir -p /app/uploads /app/logs
 
 # Change ownership
 RUN chown -R shipflow:shipflow /app

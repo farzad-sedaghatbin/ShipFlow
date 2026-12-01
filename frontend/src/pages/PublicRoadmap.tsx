@@ -113,6 +113,14 @@ export default function PublicRoadmap() {
 
   const recentlyShipped: RoadmapRelease[] = [
     {
+      version: '1.15.10',
+      date: 'December 1, 2026',
+      title: t('publicRoadmap.shipped11510Title'),
+      highlights: [
+        { icon: <FileText className="h-5 w-5" />, title: t('publicRoadmap.shipped11510Item0Title'), description: t('publicRoadmap.shipped11510Item0Desc') },
+      ],
+    },
+    {
       version: '1.15.9',
       date: 'November 21, 2026',
       title: t('publicRoadmap.shipped1159Title'),

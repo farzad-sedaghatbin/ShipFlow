@@ -106,6 +106,8 @@ services:
       MCP_FIGMA_TIMEOUT: ${MCP_FIGMA_TIMEOUT:-120}
     volumes:
       - uploads_data:/app/uploads
+      # 30 days of rolling application logs (LOG_RETENTION_DAYS) — survives container recreation
+      - logs_data:/app/logs
     ports:
       - "8080:8080"
     depends_on:
@@ -205,6 +207,7 @@ volumes:
   qdrant_data:
   redis_data:
   uploads_data:
+  logs_data:
   # chromadb_data:  # Uncomment if using ChromaDB
 
 networks:

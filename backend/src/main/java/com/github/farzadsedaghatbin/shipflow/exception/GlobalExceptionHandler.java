@@ -63,7 +63,10 @@ public class GlobalExceptionHandler {
   }
 
   @ExceptionHandler(AccessDeniedException.class)
-  public ResponseEntity<Map<String, Object>> handleAccessDeniedException(AccessDeniedException ex) {
+  public ResponseEntity<Map<String, Object>> handleAccessDeniedException(AccessDeniedException ex,
+      HttpServletRequest request) {
+    log.warn("HTTP 403 - {} {} by '{}': access denied", request.getMethod(), request.getRequestURI(),
+        request.getUserPrincipal() != null ? request.getUserPrincipal().getName() : "anonymous");
     Map<String, Object> error = new HashMap<>();
     error.put("timestamp", LocalDateTime.now());
     error.put("message", getMessage("auth.access.denied"));
@@ -115,7 +118,10 @@ public class GlobalExceptionHandler {
   }
 
   @ExceptionHandler(IllegalArgumentException.class)
-  public ResponseEntity<Map<String, Object>> handleIllegalArgumentException(IllegalArgumentException ex) {
+  public ResponseEntity<Map<String, Object>> handleIllegalArgumentException(IllegalArgumentException ex,
+      HttpServletRequest request) {
+    log.warn("HTTP 400 - {} {} by '{}': {}", request.getMethod(), request.getRequestURI(),
+        request.getUserPrincipal() != null ? request.getUserPrincipal().getName() : "anonymous", ex.getMessage());
     Map<String, Object> error = new HashMap<>();
     error.put("timestamp", LocalDateTime.now());
     error.put("message", ex.getMessage());

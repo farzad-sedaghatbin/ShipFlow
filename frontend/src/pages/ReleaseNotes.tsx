@@ -112,6 +112,19 @@ const releases: Release[] = [
     ],
   },
   {
+    version: '1.15.10',
+    date: 'December 1, 2026',
+    title: 'Logs You Can Diagnose With',
+    highlights: [
+      {
+        icon: <FileText className="h-5 w-5" />,
+        title: '30 Days of Logs on Every Install',
+        description:
+          'Every ShipFlow install now keeps 30 days of logs in a file that survives upgrades and restarts, so a problem reported days later can still be traced. Turn it off or change the number of days with simple settings.',
+      },
+    ],
+  },
+  {
     version: '1.15.9',
     date: 'November 21, 2026',
     title: 'Reconnecting to MCP Works Again',
