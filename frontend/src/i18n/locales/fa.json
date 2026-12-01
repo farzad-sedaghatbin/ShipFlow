@@ -835,6 +835,8 @@
       "release": "انتشار"
     },
     "orphanEpics": "اپیک‌ها (ابتکار بدون تاریخ)",
+    "undatedEpics": "اپیک‌های بدون تاریخ",
+    "undatedEpicsHint": "این اپیک‌ها تاریخ شروع ندارند و روی نمودار رسم نمی‌شوند. یکی را باز کنید و تاریخ بدهید.",
     "epicCount_one": "{{count}} اپیک",
     "epicCount_other": "{{count}} اپیک",
     "setDates": "تنظیم تاریخ",
@@ -5747,6 +5749,8 @@
     "tags": "برچسب‌ها",
     "targetRelease": "نسخه هدف",
     "targetReleaseUpdated": "نسخه هدف به‌روزرسانی شد",
+    "noEpic": "بدون اپیک",
+    "epicUpdated": "اپیک به‌روزرسانی شد",
     "taskDeleted": "وظیفه با موفقیت حذف شد",
     "taskInfo": "اطلاعات وظیفه",
     "taskNotFound": "وظیفه یافت نشد",

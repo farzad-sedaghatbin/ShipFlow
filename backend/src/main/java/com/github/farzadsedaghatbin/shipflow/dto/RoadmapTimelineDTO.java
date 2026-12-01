@@ -23,6 +23,7 @@ public class RoadmapTimelineDTO {
   // Timeline items
   private List<TimelineInitiative> initiatives;
   private List<TimelineEpic> orphanEpics; // Epics not linked to any initiative
+  private List<TimelineEpic> undatedEpics; // Epics with no start date: cannot be drawn as a bar, listed instead
   private List<TimelineRelease> releases;
 
   /**
