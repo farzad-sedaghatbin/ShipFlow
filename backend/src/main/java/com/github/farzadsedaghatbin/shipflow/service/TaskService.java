@@ -1275,8 +1275,19 @@ public class TaskService {
    * no deletedAt/soft-delete of its own, so this is a real delete.
    */
   private void removeLinkedScope(Task task) {
-    hillChartPointRepository.findByLinkedTaskId(task.getId())
-        .ifPresent(hillChartPointRepository::delete);
+    hillChartPointRepository.findByLinkedTaskId(task.getId()).ifPresent(scope -> {
+      // Task.autoCreatedScope is the inverse side of this scope's linkedTask. If the loaded task
+      // still points at the scope being deleted, Hibernate fails the flush with a
+      // TransientObjectException ("persistent instance references an unsaved transient instance"),
+      // so the delete came back as "unexpected error". Drop the reference first.
+      if (task.getAutoCreatedScope() == scope) {
+        task.setAutoCreatedScope(null);
+      }
+      if (task.getScope() == scope) {
+        task.setScope(null);
+      }
+      hillChartPointRepository.delete(scope);
+    });
   }
 
   public TaskStatisticsDTO getTaskStatisticsByCycleId(Long cycleId) {
