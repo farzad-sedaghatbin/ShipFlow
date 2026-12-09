@@ -20,6 +20,7 @@ import {
   FolderOpen,
 } from 'lucide-react';
 import { useToast, useAuth } from '../contexts';
+import { peopleWithoutAccount } from '../utils/linkablePeople';
 import { usePermission } from '../hooks/usePermission';
 import api from '../services/api';
 import { User as UserType, UserRole, CreateUserRequest, Person, Project } from '../types';
@@ -151,7 +152,7 @@ export default function UserManagement() {
   const fetchPeople = async () => {
     try {
       const response = await api.get<Person[]>('/persons');
-      setPeople(response.data.filter((p) => p.isActive));
+      setPeople(response.data);
     } catch (error) {
       // Silent fail
     }
@@ -760,7 +761,7 @@ export default function UserManagement() {
               <Combobox
                 options={[
                   { value: 'none', label: t('userManagement.none') },
-                  ...people.map((person) => ({ value: person.id.toString(), label: `${person.name} (${person.email})` })),
+                  ...peopleWithoutAccount(people, users).map((person) => ({ value: person.id.toString(), label: `${person.name} (${person.email})` })),
                 ]}
                 value={formData.personId?.toString() || 'none'}
                 onValueChange={(value) =>

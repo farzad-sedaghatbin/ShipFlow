@@ -3496,6 +3496,7 @@
     "viewPitch": "View Pitch"
   },
   "backlogPage": {
+    "partialLoadFailed": "Some lists could not be loaded. Refresh the page, and tell your administrator if it continues.",
     "openFullPage": "Open full page",
     "title": "Backlog",
     "selectCycle": "Select Cycle",
@@ -4259,7 +4260,7 @@
     "createUserAccountDesc": "Optionally create a user account to allow this person to log in to the system",
     "usernameAutoSet": "Username will be automatically set to the email address",
     "personCreated": "Person created successfully",
-    "personAndUserCreated": "Person and user account created successfully",
+    "personAndUserCreated": "Person and account created. Username: {{username}}",
     "personUpdated": "Person updated successfully",
     "personDeactivated": "Person deactivated successfully",
     "totalPeople": "Total People",
@@ -5919,6 +5920,8 @@
     "shipped11510Title": "Logs You Can Diagnose With",
     "shipped11510Item0Title": "30 Days of Logs on Every Install",
     "shipped11510Item0Desc": "Every ShipFlow install now keeps 30 days of logs in a file that survives upgrades and restarts, so a problem reported days later can still be traced. Turn it off or change the number of days with simple settings.",
+    "shipped11510Item1Title": "One Account per Person",
+    "shipped11510Item1Desc": "A person can no longer be given a second account by mistake, which used to stop everyone from seeing assignee names and creating tasks.",
     "phase116Theme": "Time to Value",
     "phase116Item0Title": "Project & Pitch Templates",
     "phase116Item0Desc": "Start from a template instead of a blank page, and clone a whole project in one click.",

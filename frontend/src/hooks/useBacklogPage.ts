@@ -201,14 +201,24 @@ export function useBacklogPage() {
       const cyclesPromise = currentProject
         ? cycleService.getActiveByProject(currentProject.id)
         : cycleService.getMyActiveCycles();
-      const [cyclesRes, personsRes, teamsRes] = await Promise.all([cyclesPromise, personService.getAll(), teamService.getAll()]);
+      // One failing list must not empty the others: a broken people list once left the whole
+      // page without cycles too, so no task could be created.
+      const [cyclesResult, personsResult, teamsResult] = await Promise.allSettled([cyclesPromise, personService.getAll(), teamService.getAll()]);
+      const failed = [cyclesResult, personsResult, teamsResult].filter((r) => r.status === 'rejected');
+      if (failed.length > 0) {
+        console.error('Failed to load backlog data:', failed.map((r) => r.reason));
+        toast.error(t('backlogPage.partialLoadFailed'));
+      }
+      if (cyclesResult.status === 'rejected') return;
+      const cyclesRes = cyclesResult.value;
+      const personsRes = personsResult.status === 'fulfilled' ? personsResult.value : [];
       setCycles(cyclesRes.data);
       const currentPersonId = user?.personId;
       if (currentPersonId) {
         personsRes.sort((a: Person, b: Person) => (a.id === currentPersonId ? -1 : b.id === currentPersonId ? 1 : 0));
       }
       setPersons(personsRes);
-      setTeams(teamsRes.data);
+      setTeams(teamsResult.status === 'fulfilled' ? teamsResult.value.data : []);
       const urlCycle = urlCycleRef.current;
       const urlCycleAvailable = urlCycle === 'all'
         || (urlCycle !== null && cyclesRes.data.some((c: Cycle) => c.id === urlCycle));

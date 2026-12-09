@@ -64,6 +64,10 @@ public interface UserRepository extends JpaRepository<User, Long> {
 
   boolean existsByEmail(String email);
 
+  /** Every account linked to a person, soft-deleted ones included. More than one is corrupt data. */
+  @Query("SELECT u FROM User u WHERE u.person.id = :personId")
+  List<User> findAllByPersonId(@Param("personId") Long personId);
+
   @Query("SELECT u FROM User u WHERE u.person.id = :personId")
   Optional<User> findByPersonId(@Param("personId") Long personId);
 

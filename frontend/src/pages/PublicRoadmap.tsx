@@ -118,6 +118,7 @@ export default function PublicRoadmap() {
       title: t('publicRoadmap.shipped11510Title'),
       highlights: [
         { icon: <FileText className="h-5 w-5" />, title: t('publicRoadmap.shipped11510Item0Title'), description: t('publicRoadmap.shipped11510Item0Desc') },
+        { icon: <FileText className="h-5 w-5" />, title: t('publicRoadmap.shipped11510Item1Title'), description: t('publicRoadmap.shipped11510Item1Desc') },
       ],
     },
     {
