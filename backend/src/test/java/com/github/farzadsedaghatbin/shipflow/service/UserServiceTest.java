@@ -1,5 +1,7 @@
 package com.github.farzadsedaghatbin.shipflow.service;
 
+import com.github.farzadsedaghatbin.shipflow.entity.Person;
+import java.time.LocalDateTime;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
@@ -617,5 +619,37 @@ class UserServiceTest {
     org.assertj.core.api.Assertions.assertThat(userService.getAccessibleProjectIdsForUser(1L)).isNull();
     org.assertj.core.api.Assertions.assertThat(userService.getAccessibleProjectIdsForUser(2L))
         .containsExactlyInAnyOrder(5L, 6L);
+  }
+
+  @Test
+  void linkToPersonRefusesAPersonWhoAlreadyHasAnAccount() {
+    User user = User.builder().id(5L).username("khan").role(UserRole.MEMBER).build();
+    User holder = User.builder().id(6L).username("khan@example.com").role(UserRole.MEMBER).build();
+    Person person = Person.builder().id(30L).name("Khan").build();
+    when(userRepository.findById(5L)).thenReturn(Optional.of(user));
+    when(personRepository.findById(30L)).thenReturn(Optional.of(person));
+    when(userRepository.findAllByPersonId(30L)).thenReturn(List.of(holder));
+    when(messageService.getMessage("error.user.person.already.linked", "khan@example.com"))
+        .thenReturn("already linked");
+
+    assertThatThrownBy(() -> userService.linkToPerson(5L, 30L))
+        .isInstanceOf(IllegalArgumentException.class).hasMessage("already linked");
+    verify(userRepository, never()).save(any());
+  }
+
+  @Test
+  void linkToPersonTakesOverFromADeletedAccount() {
+    User user = User.builder().id(5L).username("khan").role(UserRole.MEMBER).build();
+    Person person = Person.builder().id(30L).name("Khan").build();
+    User deleted = User.builder().id(6L).username("old").role(UserRole.MEMBER).person(person)
+        .deletedAt(LocalDateTime.now()).build();
+    when(userRepository.findById(5L)).thenReturn(Optional.of(user));
+    when(personRepository.findById(30L)).thenReturn(Optional.of(person));
+    when(userRepository.findAllByPersonId(30L)).thenReturn(List.of(deleted));
+
+    userService.linkToPerson(5L, 30L);
+
+    assertThat(deleted.getPerson()).isNull();
+    assertThat(user.getPerson()).isSameAs(person);
   }
 }

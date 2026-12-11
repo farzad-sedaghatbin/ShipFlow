@@ -228,13 +228,14 @@ export default function People() {
           // The account is a second call: creating a Person never creates a User.
           // Until this existed the checkbox was a no-op that still reported success.
           try {
+            const username = formData.username || formData.email;
             await api.post('/auth/register', {
-              username: formData.username || formData.email,
+              username,
               password: formData.password,
               role: formData.userRole,
               personId: createdPerson.id,
             });
-            showToast(t('peopleManagement.personAndUserCreated'), 'success');
+            showToast(t('peopleManagement.personAndUserCreated', { username }), 'success');
           } catch {
             // The person saved, the account did not. Report the partial state rather
             // than a blanket success — claiming success is what hid this for so long.

@@ -1348,8 +1348,13 @@ public class TaskService {
     }
     Person person = (user.getEmail() == null ? java.util.Optional.<Person>empty()
         : personRepository.findByEmail(user.getEmail()))
+        // Never take a person who already has an account; person emails are unique.
+        .filter(p -> userRepository.findAllByPersonId(p.getId()).isEmpty())
         .orElseGet(() -> personRepository.save(Person.builder().name(user.getUsername())
-            .email(user.getEmail()).isActive(true).build()));
+            .email(user.getEmail() != null && personRepository.findByEmail(user.getEmail()).isEmpty()
+                ? user.getEmail()
+                : null)
+            .isActive(true).build()));
     user.setPerson(person);
     userRepository.save(user);
     return person;

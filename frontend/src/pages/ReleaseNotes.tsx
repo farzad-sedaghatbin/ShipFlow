@@ -122,6 +122,12 @@ const releases: Release[] = [
         description:
           'Every ShipFlow install now keeps 30 days of logs in a file that survives upgrades and restarts, so a problem reported days later can still be traced. Turn it off or change the number of days with simple settings.',
       },
+      {
+        icon: <FileText className="h-5 w-5" />,
+        title: 'One Account per Person',
+        description:
+          'A person can no longer be given a second account by mistake, which used to stop everyone from seeing assignee names and creating tasks.',
+      },
     ],
   },
   {

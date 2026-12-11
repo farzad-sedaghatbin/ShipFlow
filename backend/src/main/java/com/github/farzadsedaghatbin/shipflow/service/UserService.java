@@ -129,6 +129,7 @@ public class UserService {
     if (request.getPersonId() != null) {
       Person person = personRepository.findById(request.getPersonId()).orElseThrow(
           () -> new ResourceNotFoundException("Person not found with id: " + request.getPersonId()));
+      releasePersonForAccount(person.getId(), null);
       user.setPerson(person);
     }
 
@@ -299,6 +300,25 @@ public class UserService {
         request.getAssignments().size());
   }
 
+  /**
+   * A person may have only one account: {@code Person.user} is one-to-one, and a second linked row
+   * makes every request that loads people fail. A soft-deleted account gives up its link; any
+   * other account refuses the new one.
+   */
+  private void releasePersonForAccount(Long personId, Long userId) {
+    for (User holder : userRepository.findAllByPersonId(personId)) {
+      if (holder.getId().equals(userId)) {
+        continue;
+      }
+      if (holder.getDeletedAt() == null) {
+        throw new IllegalArgumentException(
+            messageService.getMessage("error.user.person.already.linked", holder.getUsername()));
+      }
+      holder.setPerson(null);
+      userRepository.save(holder);
+    }
+  }
+
   private User getCurrentAuthenticatedUser() {
     Authentication auth = SecurityContextHolder.getContext().getAuthentication();
     if (auth == null || !auth.isAuthenticated()) {
@@ -325,6 +345,7 @@ public class UserService {
         .orElseThrow(() -> new ResourceNotFoundException("User not found with id: " + userId));
     Person person = personRepository.findById(personId)
         .orElseThrow(() -> new ResourceNotFoundException("Person not found with id: " + personId));
+    releasePersonForAccount(personId, userId);
     user.setPerson(person);
     user = userRepository.save(user);
     return toDTO(user);

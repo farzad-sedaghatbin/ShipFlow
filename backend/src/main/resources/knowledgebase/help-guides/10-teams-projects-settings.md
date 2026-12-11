@@ -12,6 +12,8 @@
 3. Manage roles and permissions
 4. Track individual workload and contributions
 
+A person can have only one login account. If you create it from People, the username is the person's email address. Add User in User Management lists only people who do not have an account yet.
+
 ## Roles and Permissions
 ShipFlow supports role-based access control:
 - **Admin** — Full access, organization settings, user management
