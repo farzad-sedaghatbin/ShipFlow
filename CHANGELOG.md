@@ -4,6 +4,10 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+### Fixed
+- **Backlog: "New Task" no longer fails right after a Kanban board opens.** The button was enabled before the project's cycle had loaded, so an early click showed "No default cycle found for this project". It now stays disabled until the cycle is there, and a slower "All Projects" request can no longer overwrite the project's cycles. Test: `useBacklogPageNewTask.test.tsx`.
+- **The Playwright end-to-end job passes again.** The main cause was the passkey prompt added in v1.11.1, which holds the sign-in page until it is answered. The tests now dismiss it (and one new test covers it). The suite also needed a higher sign-in rate limit in the `dev` profile (60 → 600 a minute; `prod` is unchanged) and fixes to its project selection, selectors and project keys.
+
 ## [1.15.10] - 2026-12-01
 
 ### Added

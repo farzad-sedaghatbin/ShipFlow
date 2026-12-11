@@ -99,6 +99,7 @@ export default function BacklogPage() {
         onCycleChange={bp.setSelectedCycle}
         onViewModeChange={bp.setViewMode}
         onNewTask={() => bp.handleOpenDialog()}
+        newTaskReady={bp.newTaskReady}
         onExportCsv={bp.handleExportCsv}
       />
 
