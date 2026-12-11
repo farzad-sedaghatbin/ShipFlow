@@ -1148,6 +1148,7 @@ public class TaskService {
             .title(suggestion.getTitle())
             .description(suggestion.getDescription())
             .cycleId(request.getCycleId())
+            .projectId(request.getCycleId() == null ? request.getProjectId() : null)
             .pitchId(request.getPitchId())
             .category(category)
             .estimateHours(suggestion.getEstimateHours())

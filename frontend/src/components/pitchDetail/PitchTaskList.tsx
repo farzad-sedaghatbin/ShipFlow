@@ -25,6 +25,7 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/comp
 import { cn } from '@/lib/utils';
 import { Task, TaskStatus } from '../../types';
 import { statusOptions, getStatusBadgeVariant, getPriorityBadgeVariant } from '../backlog/backlogTypes';
+import { taskKey } from '../../utils/taskKey';
 
 const priorityDotColors: Record<Task['priority'], string> = {
   LOW: 'bg-slate-500',
@@ -100,6 +101,7 @@ function TaskRow({
 
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-1.5">
+          <span className="font-mono text-[11px] text-muted-foreground shrink-0">{taskKey(task)}</span>
           <span
             className="font-medium text-sm truncate cursor-pointer hover:text-primary"
             onClick={() => onViewTask(task)}

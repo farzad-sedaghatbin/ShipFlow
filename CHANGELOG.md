@@ -4,6 +4,14 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+### Added
+- **AI task generation for Kanban projects.** Generating tasks with AI only existed for Shape Up pitches and Scrum sprints, so a Kanban project had no such button at all. The Backlog page of a Kanban project now has a **Suggest tasks with AI** button: describe what you want tasks for (optional; empty infers it from the project's name, description and the cards already on the board), review the suggestions and create the ones you pick. The tasks are created directly in the project, no cycle needed. New endpoints `POST /api/ai/project-task-suggestions/{projectId}/generate` and `GET .../status`; `POST /tasks/bulk-create` now accepts `projectId` instead of `cycleId`. Tests: `ProjectTaskSuggestionServiceTest`, `ProjectTaskSuggestionControllerTest`, `TaskServiceTest`, `SuggestedProjectTasksPanel.test.tsx`.
+- **Task numbers are visible in more places.** The Kanban board cards, the subtask lists (task page and task preview), the tasks listed under an epic and the pitch task list now show the task number (`KEY-12`).
+- **Add dependency can be searched by task number.** The picker is now a searchable list that shows each task's number; type `KEY-12`, `12` or part of the title. Test: `TaskDependencies.test.tsx`.
+
+### Fixed
+- **Line breaks in a task description were lost when reading it.** Pressing Enter worked in the editor, but the displayed description (task page, subtask preview and subtask lists) merged the lines into one paragraph. They are now shown as typed (HTML is still sanitised). Test: `markdown.test.tsx`.
+
 ## [1.15.10] - 2026-12-01
 
 ### Added

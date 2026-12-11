@@ -23,6 +23,8 @@ import {
 import { Label } from '@/components/ui/label';
 import { Task, TaskDependency, DependencyType, CreateTaskDependencyRequest } from '../types';
 import { taskService } from '../services/taskService';
+import { taskKey, taskMatchesQuery } from '../utils/taskKey';
+import { Input } from '@/components/ui/input';
 
 interface TaskDependenciesProps {
   taskId: number;
@@ -39,6 +41,7 @@ export default function TaskDependencies({ taskId, cycleId, onDependenciesChange
   const [showAddDialog, setShowAddDialog] = useState(false);
   const [availableTasks, setAvailableTasks] = useState<Task[]>([]);
   const [selectedTaskId, setSelectedTaskId] = useState<string>('');
+  const [taskQuery, setTaskQuery] = useState('');
   const [dependencyType, setDependencyType] = useState<DependencyType>('BLOCKS');
   const [submitting, setSubmitting] = useState(false);
 
@@ -121,6 +124,8 @@ export default function TaskDependencies({ taskId, cycleId, onDependenciesChange
 
   const handleOpenAddDialog = () => {
     loadAvailableTasks();
+    setTaskQuery('');
+    setSelectedTaskId('');
     setShowAddDialog(true);
   };
 
@@ -141,12 +146,14 @@ export default function TaskDependencies({ taskId, cycleId, onDependenciesChange
   }
 
   const hasBlockers = blockedByTasks.length > 0;
+  const filteredTasks = availableTasks.filter((task) => taskMatchesQuery(task, taskQuery));
 
   // Always link to the task on the *other* end, as the server reports it for this task
   const renderRow = (dep: TaskDependency, tone: string) => (
     <div key={dep.id} className={`flex items-center justify-between p-3 rounded-md ${tone}`}>
       <div className="flex-1">
         <Link to={`/backlog/${dep.otherTaskId}`} className="text-sm font-medium hover:underline">
+          <span className="font-mono text-xs text-muted-foreground mr-2">#{dep.otherTaskId}</span>
           {dep.otherTaskTitle}
         </Link>
       </div>
@@ -245,24 +252,47 @@ export default function TaskDependencies({ taskId, cycleId, onDependenciesChange
 
             <div className="space-y-2">
               <Label htmlFor="task">{t('taskDependencies.dialog.selectTask')}</Label>
-              <Select value={selectedTaskId} onValueChange={setSelectedTaskId}>
-                <SelectTrigger id="task">
-                  <SelectValue placeholder={t('taskDependencies.dialog.selectPlaceholder')} />
-                </SelectTrigger>
-                <SelectContent>
-                  {availableTasks.length === 0 ? (
-                    <div className="p-2 text-sm text-muted-foreground text-center">
-                      {t('taskDependencies.dialog.noTasks')}
-                    </div>
-                  ) : (
-                    availableTasks.map((task) => (
-                      <SelectItem key={task.id} value={task.id.toString()}>
-                        {task.title}
-                      </SelectItem>
-                    ))
-                  )}
-                </SelectContent>
-              </Select>
+              <Input
+                id="task"
+                value={taskQuery}
+                onChange={(e) => setTaskQuery(e.target.value)}
+                placeholder={t('taskDependencies.dialog.searchPlaceholder')}
+                aria-label={t('taskDependencies.dialog.selectTask')}
+              />
+              <div
+                role="listbox"
+                aria-label={t('taskDependencies.dialog.selectTask')}
+                className="max-h-56 overflow-y-auto rounded-md border"
+              >
+                {filteredTasks.length === 0 ? (
+                  <div className="p-3 text-sm text-muted-foreground text-center">
+                    {availableTasks.length === 0
+                      ? t('taskDependencies.dialog.noTasks')
+                      : t('taskDependencies.dialog.noMatches')}
+                  </div>
+                ) : (
+                  filteredTasks.map((task) => {
+                    const isSelected = selectedTaskId === task.id.toString();
+                    return (
+                      <button
+                        key={task.id}
+                        type="button"
+                        role="option"
+                        aria-selected={isSelected}
+                        onClick={() => setSelectedTaskId(task.id.toString())}
+                        className={`flex w-full items-center gap-3 px-3 py-2 text-left text-sm hover:bg-accent ${
+                          isSelected ? 'bg-accent ring-1 ring-primary' : ''
+                        }`}
+                      >
+                        <span className="w-20 shrink-0 truncate font-mono text-xs text-muted-foreground">
+                          {taskKey(task)}
+                        </span>
+                        <span className="flex-1 truncate">{task.title}</span>
+                      </button>
+                    );
+                  })
+                )}
+              </div>
             </div>
 
             <div className="space-y-2">
