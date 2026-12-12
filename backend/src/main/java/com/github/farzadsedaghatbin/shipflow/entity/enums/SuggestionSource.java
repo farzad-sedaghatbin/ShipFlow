@@ -13,5 +13,8 @@ public enum SuggestionSource {
   PITCH_DESIGN,
 
   /** Grounded in a Scrum sprint's goal and existing backlog, not a pitch. */
-  SPRINT
+  SPRINT,
+
+  /** Grounded in a Kanban project's name, description and existing tasks, not a pitch/sprint. */
+  PROJECT
 }

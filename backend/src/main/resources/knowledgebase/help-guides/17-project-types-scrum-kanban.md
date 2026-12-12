@@ -34,6 +34,8 @@ The sidebar changes per mode:
 
 Kanban projects are for continuous flow — support, maintenance, operations. There are no cycles to manage; work simply moves across board columns: **Backlog → To Do → In Progress → In Review → Done** (plus Blocked / Cancelled). Drag a card between columns to update its status. Pitch, scope, and cycle controls are hidden to keep the interface simple.
 
+Every card shows its task number (for example `KEY-12`). If an AI provider is configured, the Backlog page of a Kanban project has a **Suggest tasks with AI** button: optionally describe what you want tasks for (leave it empty to let the AI infer it from the project's name, description and the cards already on the board), review the suggestions, tick the ones you want and click **Create selected**. The tasks are added straight to the project, no cycle needed.
+
 ## Scrum Mode
 
 Scrum projects run on fixed-length **sprints** and use **story points** to estimate effort.

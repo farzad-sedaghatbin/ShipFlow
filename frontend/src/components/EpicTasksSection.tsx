@@ -11,6 +11,7 @@ import { Button } from './ui/button';
 import { Badge } from './ui/badge';
 import { Input } from './ui/input';
 import { Combobox } from './ui/combobox';
+import { taskKey } from '../utils/taskKey';
 
 const STATUS_KEYS: Record<string, string> = {
   BACKLOG: 'backlog',
@@ -184,6 +185,7 @@ export default function EpicTasksSection({ epicId, projectId, projectType, tasks
                 <CheckCircle2
                   className={`h-4 w-4 shrink-0 ${task.status === 'DONE' ? 'text-green-600' : 'text-muted-foreground'}`}
                 />
+                <span className="shrink-0 font-mono text-xs text-muted-foreground">{taskKey(task)}</span>
                 <Link to={`/tasks/${task.id}`} className="flex-1 min-w-0 truncate hover:underline">
                   {task.title}
                 </Link>

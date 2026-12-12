@@ -12,6 +12,7 @@ import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import MarkdownEditor from '@/components/MarkdownEditor';
+import { taskKey } from '../utils/taskKey';
 import { Markdown } from '@/components/ui/markdown';
 import {
   Dialog,
@@ -494,7 +495,7 @@ export default function TaskDetailPage() {
                 )}
                 <div>
                   <p className="text-sm font-mono text-muted-foreground mb-0.5">
-                    {task.projectKey ? `${task.projectKey}-${task.id}` : `#${task.id}`}
+                    {taskKey(task)}
                   </p>
                   <CardTitle className="text-2xl">{task.title}</CardTitle>
                 </div>
@@ -782,7 +783,7 @@ export default function TaskDetailPage() {
             <div>
               <Label className="text-sm font-semibold">{t('common.description')}</Label>
               <div className="mt-2 p-4 bg-muted rounded-md text-sm">
-                <Markdown content={task.description} />
+                <Markdown content={task.description} preserveLineBreaks />
               </div>
             </div>
           )}
@@ -902,6 +903,7 @@ export default function TaskDetailPage() {
                   <div className="flex-1">
                     <div className="flex items-center gap-2 mb-1">
                       <span className="text-muted-foreground">└─</span>
+                      <span className="font-mono text-xs text-muted-foreground shrink-0">{taskKey(subtask)}</span>
                       <Link 
                         to={`/backlog/${subtask.id}`}
                         className="font-medium hover:underline"
@@ -910,7 +912,7 @@ export default function TaskDetailPage() {
                       </Link>
                     </div>
                     {subtask.description && (
-                      <p className="text-sm text-muted-foreground ml-6 mt-1">
+                      <p className="text-sm text-muted-foreground ml-6 mt-1 whitespace-pre-line">
                         {subtask.description}
                       </p>
                     )}
@@ -1011,7 +1013,7 @@ export default function TaskDetailPage() {
                 <div>
                   <Label className="text-sm font-semibold">Description</Label>
                   <div className="mt-2 p-4 bg-muted rounded-md text-sm">
-                    <Markdown content={viewSubtask.description} />
+                    <Markdown content={viewSubtask.description} preserveLineBreaks />
                   </div>
                 </div>
               )}

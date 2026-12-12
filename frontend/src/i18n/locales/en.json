@@ -8923,6 +8923,13 @@
     "disciplineMobile": "Mobile",
     "disciplineQa": "QA"
   },
+  "suggestedProjectTasksPanel": {
+    "focusLabel": "What should the tasks be about? (optional)",
+    "focusPlaceholder": "e.g. Improve onboarding for new customers. Leave empty to infer from the project and its existing tasks.",
+    "dialogSubtitle": "Generated from this project's name, description, existing tasks and your focus.",
+    "loading": "AI is analyzing this project...",
+    "sourceProject": "Project"
+  },
   "suggestedSprintTasksPanel": {
     "dialogSubtitle": "Generated from this sprint's tasks and goal — sprint suggestions don't use Figma design context.",
     "loading": "AI is analyzing this sprint...",
@@ -9526,6 +9533,8 @@
       "selectTask": "Select Task",
       "selectPlaceholder": "Select a task from this cycle",
       "noTasks": "No available tasks in this cycle",
+      "searchPlaceholder": "Search by task number or title…",
+      "noMatches": "No tasks match your search",
       "type": "Dependency Type",
       "cancel": "Cancel",
       "submit": "Add Dependency",

@@ -1945,7 +1945,7 @@ export interface BulkUpdateResult {
 }
 
 // AI-recommended pitch/sprint deliverable tasks
-export type SuggestionSource = 'PITCH' | 'PITCH_DESIGN' | 'SPRINT';
+export type SuggestionSource = 'PITCH' | 'PITCH_DESIGN' | 'SPRINT' | 'PROJECT';
 export type Discipline = 'DESIGN' | 'BACKEND' | 'MOBILE' | 'QA';
 
 export interface TaskSuggestion {
@@ -1964,7 +1964,9 @@ export interface TaskSuggestionResponse {
 export interface BulkCreateTaskRequest {
   /** Optional as of the sprint-task-suggestions flow — omit for a cycle-only bulk create (DEBT_IMPROVEMENT category). */
   pitchId?: number;
-  cycleId: number;
+  /** Required unless projectId is given (Kanban AI suggestions are scoped to the project, no cycle). */
+  cycleId?: number;
+  projectId?: number;
   tasks: TaskSuggestion[];
 }
 

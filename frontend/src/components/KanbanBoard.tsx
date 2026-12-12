@@ -44,6 +44,7 @@ import { cn } from '@/lib/utils';
 import { Task, TaskStatus, TaskPriority } from '../types';
 import { useBreakpointHelpers } from '../hooks/useBreakpoint';
 import { groupTasksByParent } from '../utils/taskHierarchy';
+import { taskKey } from '../utils/taskKey';
 
 // Define the columns for Kanban board based on TaskStatus
 const KANBAN_COLUMNS: { status: TaskStatus; labelKey: string; color: string }[] = [
@@ -178,6 +179,10 @@ function KanbanCard({ task, onViewTask, onEditTask, onDeleteTask, onAddSubtask, 
             </DropdownMenuContent>
           </DropdownMenu>
         </div>
+
+        <span className="block font-mono text-[11px] text-muted-foreground mb-0.5" data-testid="kanban-task-key">
+          {taskKey(task)}
+        </span>
 
         {/* Title */}
         <h4

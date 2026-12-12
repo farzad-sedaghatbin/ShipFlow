@@ -7,13 +7,15 @@ import { cn } from '../../lib/utils';
 interface MarkdownProps {
   content: string;
   className?: string;
+  /** Keep single line breaks (Enter) as visible line breaks, like a plain textarea. */
+  preserveLineBreaks?: boolean;
 }
 
 /**
  * A component that renders Markdown content with proper formatting.
  * Supports GitHub Flavored Markdown (GFM) and sanitizes HTML for security.
  */
-export const Markdown: React.FC<MarkdownProps> = ({ content, className }) => {
+export const Markdown: React.FC<MarkdownProps> = ({ content, className, preserveLineBreaks }) => {
   return (
     <div className={cn('markdown-content', className)}>
       <ReactMarkdown
@@ -26,7 +28,7 @@ export const Markdown: React.FC<MarkdownProps> = ({ content, className }) => {
         h3: ({ node, ...props }) => <h3 className="text-base font-semibold mb-1 mt-2" {...props} />,
         
         // Style paragraphs
-        p: ({ node, ...props }) => <p className="mb-2 last:mb-0" {...props} />,
+        p: ({ node, ...props }) => <p className={cn('mb-2 last:mb-0', preserveLineBreaks && 'whitespace-pre-line')} {...props} />,
         
         // Style lists
         ul: ({ node, ...props }) => <ul className="list-disc list-inside space-y-1 mb-2" {...props} />,

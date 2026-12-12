@@ -2,7 +2,6 @@ package com.github.farzadsedaghatbin.shipflow.dto;
 
 import com.github.farzadsedaghatbin.shipflow.dto.pitch.TaskSuggestionDTO;
 import jakarta.validation.constraints.NotEmpty;
-import jakarta.validation.constraints.NotNull;
 import java.util.List;
 import lombok.Data;
 
@@ -20,8 +19,11 @@ public class BulkCreateTaskRequest {
 
   private Long pitchId;
 
-  @NotNull(message = "Cycle ID is required")
+  /** Required unless {@code projectId} is given (Kanban tasks are scoped to the project). */
   private Long cycleId;
+
+  /** Scope the created tasks directly to a project (Kanban AI suggestions). */
+  private Long projectId;
 
   @NotEmpty(message = "At least one task is required")
   private List<TaskSuggestionDTO> tasks;

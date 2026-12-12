@@ -10,6 +10,7 @@ import { cn } from '@/lib/utils';
 import { useDebounce } from '../hooks/useDebounce';
 import { taskService } from '../services/taskService';
 import type { Task, TaskStatus } from '../types';
+import { taskKey } from '../utils/taskKey';
 
 export type TaskHierarchyPickerMode = 'parent' | 'child';
 
@@ -37,7 +38,6 @@ const STATUS_VARIANT: Record<TaskStatus, 'secondary' | 'outline' | 'info' | 'des
   CANCELLED: 'secondary',
 };
 
-const taskKey = (t: Task) => (t.projectKey ? `${t.projectKey}-${t.id}` : `#${t.id}`);
 
 /**
  * Jira-style "convert to subtask" / "add existing subtask" picker: a search palette (title or ID,
