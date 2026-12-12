@@ -60,6 +60,12 @@ export function useBacklogPage() {
   const [tasks, setTasks] = useState<Task[]>([]);
   const [totalElements, setTotalElements] = useState(0);
   const [cycles, setCycles] = useState<Cycle[]>([]);
+  // Which project `cycles` was loaded for. A new Kanban task takes its cycle from that list, so
+  // creating one has to wait until it belongs to the current project.
+  const [cyclesProjectId, setCyclesProjectId] = useState<number | null>(null);
+  // Numbers each loadInitialData run, so a slow earlier one (typically the "All Projects" load
+  // that starts before the saved project is restored) cannot overwrite a newer one.
+  const initialLoadRef = useRef(0);
   const [persons, setPersons] = useState<Person[]>([]);
   const [teams, setTeams] = useState<Team[]>([]);
   const [pitches, setPitches] = useState<Pitch[]>([]);
@@ -195,7 +201,11 @@ export function useBacklogPage() {
 
   // ── Data loaders ──────────────────────────────────────────────────────────────
 
+  const newTaskReady = !isKanbanProject || !currentProject || cyclesProjectId === currentProject.id;
+
   const loadInitialData = async () => {
+    const run = ++initialLoadRef.current;
+    const isStale = () => run !== initialLoadRef.current;
     try {
       // Fix: use project-scoped cycles when a project is selected
       const cyclesPromise = currentProject
@@ -204,15 +214,21 @@ export function useBacklogPage() {
       // One failing list must not empty the others: a broken people list once left the whole
       // page without cycles too, so no task could be created.
       const [cyclesResult, personsResult, teamsResult] = await Promise.allSettled([cyclesPromise, personService.getAll(), teamService.getAll()]);
+      if (isStale()) return;
       const failed = [cyclesResult, personsResult, teamsResult].filter((r) => r.status === 'rejected');
       if (failed.length > 0) {
         console.error('Failed to load backlog data:', failed.map((r) => r.reason));
         toast.error(t('backlogPage.partialLoadFailed'));
       }
-      if (cyclesResult.status === 'rejected') return;
+      if (cyclesResult.status === 'rejected') {
+        // Don't leave New Task disabled for good: opening it then says what is missing.
+        setCyclesProjectId(currentProject?.id ?? null);
+        return;
+      }
       const cyclesRes = cyclesResult.value;
       const personsRes = personsResult.status === 'fulfilled' ? personsResult.value : [];
       setCycles(cyclesRes.data);
+      setCyclesProjectId(currentProject?.id ?? null);
       const currentPersonId = user?.personId;
       if (currentPersonId) {
         personsRes.sort((a: Person, b: Person) => (a.id === currentPersonId ? -1 : b.id === currentPersonId ? 1 : 0));
@@ -232,8 +248,8 @@ export function useBacklogPage() {
         }
         try {
           const releasesRes = await releaseService.getByProject(currentProject.id);
-          setReleases(releasesRes.data);
-        } catch { setReleases([]); }
+          if (!isStale()) setReleases(releasesRes.data);
+        } catch { if (!isStale()) setReleases([]); }
       } else {
         // Don't consume the link's cycle yet — this also runs while the project context is
         // still resolving, before the project-scoped branch above gets its turn.
@@ -241,7 +257,7 @@ export function useBacklogPage() {
         setReleases([]);
       }
     } catch (error) { console.error('Failed to load data:', error); }
-    finally { setLoading(false); notifyProjectSwitchComplete(); }
+    finally { if (!isStale()) { setLoading(false); notifyProjectSwitchComplete(); } }
   };
 
   const loadActiveTimer = async () => {
@@ -508,6 +524,7 @@ export function useBacklogPage() {
       });
       setDueDate(task.dueDate ? dayjs(task.dueDate) : null);
     } else {
+      if (!newTaskReady) return;
       // No task ever requires a cycle at creation anymore — a task's cycle is now purely
       // derived server-side from being linked to a pitch (see §B.5). Kanban projects are the
       // one exception: they have no visible cycle picker and no Pitch concept, so their tasks
@@ -821,6 +838,7 @@ export function useBacklogPage() {
     handlePitchChange,
     handleCategoryFilterChange,
     handleOpenDialog,
+    newTaskReady,
     handleCloseDialog,
     handleAddSubTask,
     handleSort,

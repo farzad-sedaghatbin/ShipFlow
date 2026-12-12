@@ -23,7 +23,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @SpringBootTest
 @AutoConfigureMockMvc
 @TestPropertySource(properties = { "spring.datasource.url=jdbc:h2:mem:testdb",
-    "spring.jpa.hibernate.ddl-auto=create-drop" })
+    "spring.jpa.hibernate.ddl-auto=create" })
 @ActiveProfiles("test")
 @Transactional
 @DisplayName("Soft Delete Integration Tests")

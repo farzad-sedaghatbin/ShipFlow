@@ -1,5 +1,13 @@
-import { test, expect } from '@playwright/test';
+import { test, expect, type Locator } from '@playwright/test';
 import { login, waitForApp } from './helpers';
+
+/**
+ * Replace the key the dialog derives from the name. Every "E2E Kanban <timestamp>" derives the
+ * same key, so a retry or a second run against the same database is refused as a duplicate.
+ */
+async function useUniqueKey(dialog: Locator) {
+  await dialog.getByLabel(/project key/i).fill(`E${Date.now().toString(36).slice(-7)}`.toUpperCase());
+}
 
 test.describe('Project Management', () => {
   test.beforeEach(async ({ page }) => {
@@ -27,6 +35,7 @@ test.describe('Project Management', () => {
 
     const projectName = `E2E Shape Up ${Date.now()}`;
     await dialog.locator('#name, input[name="name"], input[placeholder*="name" i]').first().fill(projectName);
+    await useUniqueKey(dialog);
 
     // Shape Up should be default — verify it is selected (within dialog only)
     await expect(dialog.locator('text=Shape Up').first()).toBeVisible();
@@ -45,6 +54,7 @@ test.describe('Project Management', () => {
 
     const projectName = `E2E Kanban ${Date.now()}`;
     await dialog.locator('#name, input[name="name"], input[placeholder*="name" i]').first().fill(projectName);
+    await useUniqueKey(dialog);
 
     // Click Kanban INSIDE the dialog to avoid hitting sidebar nav links behind the overlay
     await dialog.locator('text=Kanban').first().click();
@@ -69,6 +79,7 @@ test.describe('Project Management', () => {
       await dialog.waitFor({ timeout: 5000 });
       const name = `E2E SU Nav ${Date.now()}`;
       await dialog.locator('#name, input[name="name"], input[placeholder*="name" i]').first().fill(name);
+      await useUniqueKey(dialog);
       // Shape Up is default — just submit
       await dialog.locator('button[type="submit"], button:has-text("Create"), button:has-text("Save"), button:has-text("Add")').first().click();
       await expect(page.locator(`text=${name}`)).toBeVisible({ timeout: 10000 });
@@ -91,6 +102,7 @@ test.describe('Project Management', () => {
       await dialog.waitFor({ timeout: 5000 });
       const projectName = `E2E Kanban Nav ${Date.now()}`;
       await dialog.locator('#name, input[name="name"], input[placeholder*="name" i]').first().fill(projectName);
+      await useUniqueKey(dialog);
       await dialog.locator('text=Kanban').first().click();
       await dialog.locator('button[type="submit"], button:has-text("Create"), button:has-text("Save"), button:has-text("Add")').first().click();
       await expect(page.locator(`text=${projectName}`)).toBeVisible({ timeout: 10000 });
@@ -114,8 +126,9 @@ test.describe('Project Management', () => {
   test('project selector in sidebar lists available projects', async ({ page }) => {
     await page.goto('/dashboard');
     const selector = page.locator('[data-tour="project-selector"]');
-    await expect(selector).toBeVisible();
-    await selector.click();
+    // Click the trigger button, not the wrapper: the wrapper is visible while projects are
+    // still loading (it holds a spinner), so a click on it can land before there is a menu.
+    await selector.getByRole('button', { name: /current project/i }).click();
     // Dropdown should show at least one project
     await expect(page.locator('[role="option"], [role="menuitem"], [data-radix-select-item]').first()).toBeVisible({ timeout: 5000 });
   });
