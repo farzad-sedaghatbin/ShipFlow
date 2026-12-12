@@ -24,6 +24,7 @@ import TaskAttachments from '../TaskAttachments';
 import Comments from '../Comments';
 import { taskService } from '../../services/taskService';
 import TaskEpicField from '../TaskEpicField';
+import { taskKey } from '../../utils/taskKey';
 
 interface BacklogViewDialogProps {
   open: boolean;
@@ -339,10 +340,11 @@ export function BacklogViewDialog({
                       <div className="flex-1">
                         <div className="flex items-center gap-2">
                           <span className="text-muted-foreground">└─</span>
+                          <span className="font-mono text-xs text-muted-foreground shrink-0">{taskKey(subtask)}</span>
                           <span className="font-medium">{subtask.title}</span>
                         </div>
                         {subtask.description && (
-                          <p className="text-sm text-muted-foreground mt-1 ml-6">
+                          <p className="text-sm text-muted-foreground mt-1 ml-6 whitespace-pre-line">
                             {subtask.description}
                           </p>
                         )}

@@ -18,6 +18,7 @@ import {
   GanttView,
   CalendarView,
 } from '../components/backlog';
+import { SuggestedProjectTasksPanel } from '../components/backlog/SuggestedProjectTasksPanel';
 import { useTranslation } from 'react-i18next';
 
 export default function BacklogPage() {
@@ -110,6 +111,12 @@ export default function BacklogPage() {
           <Info className="h-4 w-4" />
           <AlertDescription>{t('backlogPage.allProjectsHint')}</AlertDescription>
         </Alert>
+      )}
+
+      {bp.isKanbanProject && bp.currentProject && (
+        <div className="flex justify-end">
+          <SuggestedProjectTasksPanel projectId={bp.currentProject.id} onTasksCreated={() => bp.loadTasks()} />
+        </div>
       )}
 
       {bp.statistics && <BacklogStatistics statistics={bp.statistics} />}

@@ -4,7 +4,13 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+### Added
+- **AI task generation for Kanban projects.** Generating tasks with AI only existed for Shape Up pitches and Scrum sprints, so a Kanban project had no such button at all. The Backlog page of a Kanban project now has a **Suggest tasks with AI** button: describe what you want tasks for (optional; empty infers it from the project's name, description and the cards already on the board), review the suggestions and create the ones you pick. The tasks are created directly in the project, no cycle needed. New endpoints `POST /api/ai/project-task-suggestions/{projectId}/generate` and `GET .../status`; `POST /tasks/bulk-create` now accepts `projectId` instead of `cycleId`. Tests: `ProjectTaskSuggestionServiceTest`, `ProjectTaskSuggestionControllerTest`, `TaskServiceTest`, `SuggestedProjectTasksPanel.test.tsx`.
+- **Task numbers are visible in more places.** The Kanban board cards, the subtask lists (task page and task preview), the tasks listed under an epic and the pitch task list now show the task number (`KEY-12`).
+- **Add dependency can be searched by task number.** The picker is now a searchable list that shows each task's number; type `KEY-12`, `12` or part of the title. Test: `TaskDependencies.test.tsx`.
+
 ### Fixed
+- **Line breaks in a task description were lost when reading it.** Pressing Enter worked in the editor, but the displayed description (task page, subtask preview and subtask lists) merged the lines into one paragraph. They are now shown as typed (HTML is still sanitised). Test: `markdown.test.tsx`.
 - **Backlog: "New Task" no longer fails right after a Kanban board opens.** The button was enabled before the project's cycle had loaded, so an early click showed "No default cycle found for this project". It now stays disabled until the cycle is there, and a slower "All Projects" request can no longer overwrite the project's cycles. Test: `useBacklogPageNewTask.test.tsx`.
 - **The Playwright end-to-end job passes again.** The main cause was the passkey prompt added in v1.11.1, which holds the sign-in page until it is answered. The tests now dismiss it (and one new test covers it). The suite also needed a higher sign-in rate limit in the `dev` profile (60 → 600 a minute; `prod` is unchanged) and fixes to its project selection, selectors and project keys.
 

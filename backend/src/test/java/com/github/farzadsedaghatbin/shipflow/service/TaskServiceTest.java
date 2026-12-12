@@ -888,6 +888,38 @@ class TaskServiceTest {
   }
 
   @Test
+  void bulkCreate_WithProjectIdAndNoCycle_ShouldCreateProjectScopedTasks() {
+    Project kanbanProject = projectRepository.save(Project.builder().name("Kanban Bulk")
+        .projectKey("KBK").projectType(ProjectType.KANBAN).isActive(true).build());
+    BulkCreateTaskRequest request = new BulkCreateTaskRequest();
+    request.setProjectId(kanbanProject.getId());
+    request.setTasks(List.of(
+        TaskSuggestionDTO.builder().title("Kanban-suggested task").description("No cycle")
+            .sourceContext(SuggestionSource.PROJECT)
+            .disciplines(List.of(Discipline.BACKEND)).build()));
+
+    BulkCreateTaskResult result = taskService.bulkCreate(request);
+
+    assertThat(result.getSuccessCount()).isEqualTo(1);
+    assertThat(result.getFailureCount()).isZero();
+    assertThat(result.getCreatedTasks().get(0).getCycleId()).isNull();
+    assertThat(result.getCreatedTasks().get(0).getCategory()).isEqualTo(TaskCategory.DEBT_IMPROVEMENT);
+  }
+
+  @Test
+  void bulkCreate_WithNoCycleProjectOrPitch_ShouldReportFailure() {
+    BulkCreateTaskRequest request = new BulkCreateTaskRequest();
+    request.setTasks(List.of(
+        TaskSuggestionDTO.builder().title("Nowhere task").sourceContext(SuggestionSource.PROJECT)
+            .disciplines(List.of(Discipline.BACKEND)).build()));
+
+    BulkCreateTaskResult result = taskService.bulkCreate(request);
+
+    assertThat(result.getSuccessCount()).isZero();
+    assertThat(result.getFailureCount()).isEqualTo(1);
+  }
+
+  @Test
   void bulkCreate_WithOneInvalidPitch_ShouldReportPartialFailure() {
     BulkCreateTaskRequest request = new BulkCreateTaskRequest();
     request.setPitchId(999L);
