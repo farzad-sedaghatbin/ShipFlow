@@ -4,6 +4,9 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+### Fixed
+- **A pitch created inside a project now remembers that project.** Before it was bet, a new pitch stored no project at all (the create request had no field for one), so it could not be attributed to the project it was made in. `POST /api/pitches` accepts an optional `projectId`, and the pitch board sends the current project. Pitches created earlier are unchanged; move them to a project or bet them.
+
 ### Added
 - **Guest access.** Admins and managers can add an external stakeholder to one project from **Project Settings → Guests**. A guest signs in to their own portal with that project's shaped pitches, their progress and the roadmap, read-only; ideas, drafts, tasks, comments and people are not shown, and every other endpoint refuses them (deny by default). Guests are never emailed about internal work and take a licence seat. New role `GUEST` (no migration), endpoints `GET/POST/DELETE /api/projects/{id}/guests` and `/api/guest/**`. Public share links and the guest portal now leave idea and draft pitches out of the roadmap. Tests: `GuestAccessTest`, `GuestPortal.test.tsx`.
 - **Public share links.** Admins and managers can publish a read-only link to a pitch, a hill chart or a project roadmap from its **Share** button, with an optional expiry, and switch it off at any time. The page needs no sign-in, is never indexed or cached, and shows only the plan itself: no people, comments, attachments, work logs or task descriptions. Only a hash of each token is stored. Operators can turn the feature off with `PUBLIC_SHARING_ENABLED=false`. New endpoints `GET/POST/DELETE /api/share-links` and `GET /api/public/share/{token}`; migration `V2026_12_14_0001`. Tests: `ShareLinkServiceTest`, `SharedViewContent.test.tsx`.

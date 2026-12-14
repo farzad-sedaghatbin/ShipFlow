@@ -30,12 +30,15 @@ public class SharedViewService {
   private final EpicRepository epicRepository;
   private final HillChartPointRepository hillChartPointRepository;
 
-  /** The project a pitch belongs to, directly or through its cycle. */
+  /** The project a pitch belongs to: its cycle's, else its own, else its epic's. */
   public static Project projectOf(Pitch pitch) {
+    if (pitch.getCycle() != null && pitch.getCycle().getProject() != null) {
+      return pitch.getCycle().getProject();
+    }
     if (pitch.getProject() != null) {
       return pitch.getProject();
     }
-    return pitch.getCycle() != null ? pitch.getCycle().getProject() : null;
+    return pitch.getEpic() != null ? pitch.getEpic().getProject() : null;
   }
 
   /** Ideas and drafts are still internal thinking: outsiders do not get them in lists. */
