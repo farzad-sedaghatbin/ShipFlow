@@ -339,6 +339,8 @@ export interface CreatePitchRequest {
   appetiteDays?: number;
   /** Cycle ID - required for PENDING and above statuses */
   cycleId?: number;
+  /** Project of a pre-cycle pitch; a cycle, when given, decides instead */
+  projectId?: number;
   teamId?: number;
   // Epic and Release linking (roadmap)
   epicId?: number;

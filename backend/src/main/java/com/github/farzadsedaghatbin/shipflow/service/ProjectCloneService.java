@@ -103,7 +103,7 @@ public class ProjectCloneService {
 
   private Map<Long, Pitch> copyPitches(Project source, Project target, Map<Long, Epic> epics) {
     Map<Long, Pitch> copies = new HashMap<>();
-    List<Pitch> originals = new ArrayList<>(pitchRepository.findByProjectIdNotDeleted(source.getId()));
+    List<Pitch> originals = new ArrayList<>(pitchRepository.findByOwningProjectId(source.getId()));
     originals.sort(Comparator.comparing(Pitch::getId));
     for (Pitch pitch : originals) {
       if (pitch.getStatus() == PitchStatus.CANCELLED || pitch.getStatus() == PitchStatus.CIRCUIT_BREAKER) {

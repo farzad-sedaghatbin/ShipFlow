@@ -36,6 +36,9 @@ public class CreatePitchRequest {
 
   // Epic and Release linking (roadmap)
   private Long epicId;
+
+  /** The project the pitch is created in. Ignored when a cycle is given (the cycle decides). */
+  private Long projectId;
   private Long targetReleaseId;
 
   // Priority and ordering

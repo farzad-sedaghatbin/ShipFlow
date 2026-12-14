@@ -4,6 +4,10 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.github.farzadsedaghatbin.shipflow.dto.CloneProjectRequest;
+import com.github.farzadsedaghatbin.shipflow.dto.CreatePitchRequest;
+import com.github.farzadsedaghatbin.shipflow.dto.PitchDTO;
+import com.github.farzadsedaghatbin.shipflow.entity.Epic;
+import com.github.farzadsedaghatbin.shipflow.repository.EpicRepository;
 import com.github.farzadsedaghatbin.shipflow.dto.PitchTemplateDTO;
 import com.github.farzadsedaghatbin.shipflow.dto.ProjectDTO;
 import com.github.farzadsedaghatbin.shipflow.entity.Pitch;
@@ -41,6 +45,8 @@ class ProjectCloneServiceTest {
   @Autowired private PitchRepository pitchRepository;
   @Autowired private TaskRepository taskRepository;
   @Autowired private UserRepository userRepository;
+  @Autowired private EpicRepository epicRepository;
+  @Autowired private PitchService pitchService;
 
   private Project source;
 
@@ -93,6 +99,28 @@ class ProjectCloneServiceTest {
     Task child = tasks.stream().filter(t -> t.getTitle().equals("Child")).findFirst().orElseThrow();
     assertThat(child.getParentTask().getTitle()).isEqualTo("Root");
     assertThat(child.getParentTask().getId()).isNotEqualTo(root.getId());
+  }
+
+  /** How a pitch looks before it is bet, when it was only filed under an epic. */
+  @Test
+  @WithMockUser(username = "clone-admin", roles = "ADMIN")
+  void copiesPitchesThatReachTheProjectOnlyThroughAnEpic() {
+    Epic epic = epicRepository.save(Epic.builder().name("Checkout").project(source).build());
+    pitchRepository.save(Pitch.builder().title("Via epic").status(PitchStatus.SHAPED).epic(epic).build());
+
+    ProjectDTO copy = cloneService.cloneProject(source.getId(), request("EPIC"));
+
+    assertThat(pitchRepository.findByOwningProjectId(copy.getId())).extracting(Pitch::getTitle)
+        .containsExactly("Via epic");
+  }
+
+  @Test
+  @WithMockUser(username = "clone-admin", roles = "ADMIN")
+  void aNewPitchKeepsTheProjectItWasCreatedIn() {
+    PitchDTO created = pitchService.createPitch(
+        CreatePitchRequest.builder().title("Fresh").projectId(source.getId()).build());
+
+    assertThat(created.getProjectId()).isEqualTo(source.getId());
   }
 
   @Test
