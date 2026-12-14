@@ -41,6 +41,7 @@ public class SampleDataInitializer implements CommandLineRunner {
   private final TeamRepository teamRepository;
   private final TeamAssignmentRepository teamAssignmentRepository;
   private final PitchRepository pitchRepository;
+  private final com.github.farzadsedaghatbin.shipflow.repository.PitchTemplateRepository pitchTemplateRepository;
   private final WorkLogRepository workLogRepository;
   private final MeetingRepository meetingRepository;
   private final ProjectAgreementRepository projectAgreementRepository;
@@ -1104,6 +1105,7 @@ public class SampleDataInitializer implements CommandLineRunner {
 
     createWorkflowAutomationSampleData(bankingProject);
     createCustomFieldSampleData(bankingProject);
+    createTemplateSampleData(bankingProject, saraUser);
     if (adminUser != null) {
       createMcpUsageSampleData(adminUser);
     }
@@ -1329,6 +1331,69 @@ public class SampleDataInitializer implements CommandLineRunner {
   }
 
   // ── Helper Methods ──────────────────────────────────────────────────────────
+
+  /** A template project for "Start from template", and two pitch templates for "Use a template". */
+  private void createTemplateSampleData(Project bankingProject, User owner) {
+    if (projectRepository.existsByProjectKeyNotDeleted("TPL")) {
+      return;
+    }
+    Project template =
+        Project.builder()
+            .name("Product Launch Template")
+            .projectKey("TPL")
+            .description("A reusable plan for launching a product: clone it and adjust.")
+            .color("#F59E0B")
+            .projectType(ProjectType.SHAPE_UP)
+            .owner(owner)
+            .isActive(true)
+            .isTemplate(true)
+            .enableRetrospectives(true)
+            .createdAt(LocalDateTime.of(2026, 1, 15, 9, 0))
+            .build();
+    projectRepository.save(template);
+
+    Pitch launchPage =
+        Pitch.builder()
+            .title("Launch landing page")
+            .problemStatement("Visitors have no single place to learn about the new product.")
+            .solution("One page with the value proposition, pricing and a sign-up form.")
+            .noGos("No custom CMS.")
+            .appetiteDays(10)
+            .project(template)
+            .status(PitchStatus.SHAPED)
+            .build();
+    pitchRepository.save(launchPage);
+    for (String title : new String[] {"Write page copy", "Build sign-up form", "Set up analytics"}) {
+      taskRepository.save(
+          Task.builder()
+              .title(title)
+              .status(TaskStatus.BACKLOG)
+              .priority(TaskPriority.MEDIUM)
+              .project(template)
+              .pitch(launchPage)
+              .build());
+    }
+
+    pitchTemplateRepository.save(
+        com.github.farzadsedaghatbin.shipflow.entity.PitchTemplate.builder()
+            .name("Small improvement")
+            .problemStatement("Who is affected, and what do they do today instead?")
+            .solution("The smallest change that removes the pain.")
+            .rabbitHoles("What could quietly double the work?")
+            .noGos("What we are deliberately not doing.")
+            .appetiteDays(5)
+            .build());
+    pitchTemplateRepository.save(
+        com.github.farzadsedaghatbin.shipflow.entity.PitchTemplate.builder()
+            .name("Payments feature")
+            .project(bankingProject)
+            .problemStatement("Which payment task is slow or error-prone for customers?")
+            .solution("Describe the flow, including failure and retry states.")
+            .risks("Compliance review, third-party gateway limits.")
+            .noGos("No new payment provider.")
+            .appetiteDays(10)
+            .build());
+  }
 
   private void createUser(String username, String password, UserRole role, Person person) {
     if (!userRepository.existsByUsername(username)) {

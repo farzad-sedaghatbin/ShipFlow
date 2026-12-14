@@ -87,6 +87,7 @@ docker compose up -d
   - Automatic UI adaptation based on project type (cycles hidden for Kanban; sprint goal/story points surfaced for Scrum)
   - Default "Continuous Flow" cycle created automatically for Kanban projects
   - Pitch and scope fields hidden in Kanban/Scrum projects (Shape Up concepts)
+- **Templates & Project Cloning** *(v1.16.0)*: Clone a project (epics, pitches, tasks and custom fields, reset to not started), save it as a template for **New Project**, and pre-fill new pitches from reusable pitch templates. Members, comments, attachments, work logs and automations are not copied
 - **Cycles**: 6-week development cycles with betting table (Shape Up projects)
   - **Auto-Calculated Cycle Dates**: End dates automatically calculated from organization settings
     - Default 6-week cycles aligned with Shape Up methodology

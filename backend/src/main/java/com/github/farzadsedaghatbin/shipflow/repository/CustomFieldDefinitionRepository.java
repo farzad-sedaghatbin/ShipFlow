@@ -32,4 +32,6 @@ public interface CustomFieldDefinitionRepository
       @Param("entityType") CustomFieldEntityType entityType, @Param("projectId") Long projectId);
 
   Optional<CustomFieldDefinition> findByIdAndDeletedAtIsNull(Long id);
+
+  List<CustomFieldDefinition> findByProject_IdAndDeletedAtIsNull(Long projectId);
 }

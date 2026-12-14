@@ -50,6 +50,13 @@ public interface PitchRepository extends JpaRepository<Pitch, Long> {
       + "AND (p.project.id = :projectId OR c.project.id = :projectId)")
   List<Pitch> findByProjectIdNotDeleted(@Param("projectId") Long projectId);
 
+  // The project a pitch really belongs to: its cycle's, else its own, else its epic's (the same
+  // order PitchService uses to label a pitch). Unlike findByProjectIdNotDeleted this includes
+  // pre-cycle pitches that are only linked to an epic.
+  @Query("SELECT p FROM Pitch p LEFT JOIN p.cycle c LEFT JOIN p.epic e WHERE p.deletedAt IS NULL "
+      + "AND COALESCE(c.project.id, p.project.id, e.project.id) = :projectId")
+  List<Pitch> findByOwningProjectId(@Param("projectId") Long projectId);
+
   @Query("SELECT p FROM Pitch p WHERE p.cycle.id = :cycleId AND p.status = :status AND p.deletedAt IS NULL")
   List<Pitch> findByCycleIdAndStatusNotDeleted(@Param("cycleId") Long cycleId, @Param("status") PitchStatus status);
 

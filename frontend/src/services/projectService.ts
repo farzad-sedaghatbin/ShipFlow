@@ -1,5 +1,11 @@
 import api from './api';
-import { Project, CreateProjectRequest, ProjectRole, ProjectMember } from '../types';
+import {
+  Project,
+  CreateProjectRequest,
+  CloneProjectRequest,
+  ProjectRole,
+  ProjectMember,
+} from '../types';
 
 export const projectService = {
   /**
@@ -84,6 +90,16 @@ export const projectService = {
 
   update: async (id: number, request: CreateProjectRequest): Promise<Project> => {
     const response = await api.put<Project>(`/projects/${id}`, request);
+    return response.data;
+  },
+
+  clone: async (id: number, request: CloneProjectRequest): Promise<Project> => {
+    const response = await api.post<Project>(`/projects/${id}/clone`, request);
+    return response.data;
+  },
+
+  setTemplate: async (id: number, value: boolean): Promise<Project> => {
+    const response = await api.put<Project>(`/projects/${id}/template`, null, { params: { value } });
     return response.data;
   },
 

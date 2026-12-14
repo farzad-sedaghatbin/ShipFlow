@@ -45,6 +45,8 @@ import LoadingButton from '../components/LoadingButton';
 import { useBreakpointHelpers } from '../hooks/useBreakpoint';
 import AIPitchWriterModal from '../components/AIPitchWriterModal';
 import type { PitchWriterResponse } from '../services/aiPitchWriterService';
+import PitchTemplatePicker from '../components/PitchTemplatePicker';
+import { applyPitchTemplate } from '../utils/pitchTemplate';
 
 import { Card, CardContent } from '../components/ui/card';
 import { Button } from '../components/ui/button';
@@ -82,6 +84,22 @@ import {
 } from '../components/ui/tabs';
 
 const statusColumns: PitchStatus[] = ['IDEA', 'DRAFT', 'SHAPED', 'PENDING', 'STARTED', 'IN_PROGRESS', 'TESTING', 'DONE'];
+
+const EMPTY_PITCH: CreatePitchRequest = {
+  title: '',
+  description: '',
+  appetiteDays: undefined,
+  cycleId: undefined,
+  teamId: undefined,
+  status: 'IDEA',
+  // Shape Up fields
+  problemStatement: '',
+  solution: '',
+  rabbitHoles: '',
+  risks: '',
+  noGos: '',
+  wireframeLinks: '',
+};
 
 function DroppableColumn({ status, children }: { status: PitchStatus; children: ReactNode }) {
   const { isOver, setNodeRef } = useDroppable({ id: status });
@@ -159,21 +177,7 @@ export default function PitchBoard() {
       handleStatusChange(active.id as number, newStatus);
     }
   };
-  const [newPitch, setNewPitch] = useState<CreatePitchRequest>({
-    title: '',
-    description: '',
-    appetiteDays: undefined,
-    cycleId: undefined,
-    teamId: undefined,
-    status: 'IDEA',
-    // Shape Up fields
-    problemStatement: '',
-    solution: '',
-    rabbitHoles: '',
-    risks: '',
-    noGos: '',
-    wireframeLinks: '',
-  });
+  const [newPitch, setNewPitch] = useState<CreatePitchRequest>(EMPTY_PITCH);
 
   useEffect(() => {
     const abortController = new AbortController();
@@ -316,6 +320,7 @@ export default function PitchBoard() {
       const response = await pitchService.create({
         ...newPitch,
         cycleId: requiresCycle && selectedCycle ? parseInt(selectedCycle) : undefined,
+        projectId: currentProject?.id,
         appetiteDays: newPitch.appetiteDays || undefined,
       });
       const createdPitch = response.data;
@@ -348,20 +353,7 @@ export default function PitchBoard() {
       }
       
       setCreateDialog(false);
-      setNewPitch({
-        title: '',
-        description: '',
-        appetiteDays: undefined,
-        cycleId: undefined,
-        teamId: undefined,
-        status: 'IDEA',
-        problemStatement: '',
-        solution: '',
-        rabbitHoles: '',
-        risks: '',
-        noGos: '',
-        wireframeLinks: '',
-      });
+      setNewPitch(EMPTY_PITCH);
       setFieldErrors({});
       setPendingDocuments([]);
       setExtractedDocumentId(null);
@@ -385,20 +377,7 @@ export default function PitchBoard() {
   const handleCloseDialog = () => {
     setCreateDialog(false);
     setFieldErrors({});
-    setNewPitch({
-      title: '',
-      description: '',
-      appetiteDays: 6,
-      cycleId: 0,
-      teamId: undefined,
-      status: 'PENDING',
-      problemStatement: '',
-      solution: '',
-      rabbitHoles: '',
-      risks: '',
-      noGos: '',
-      wireframeLinks: '',
-    });
+    setNewPitch(EMPTY_PITCH);
     setPendingDocuments([]);
     setExtractedDocumentName('');
     setExtractedDocumentId(null);
@@ -892,6 +871,14 @@ export default function PitchBoard() {
               {t('pitchBoard.createDescription')}
             </DialogDescription>
           </DialogHeader>
+
+          <PitchTemplatePicker
+            projectId={currentProject?.id}
+            onApply={(template, previous) => {
+              setNewPitch((prev) => applyPitchTemplate(prev, template, previous));
+              setFieldErrors((prev) => ({ ...prev, appetiteDays: '' }));
+            }}
+          />
           
           <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
             <TabsList className="grid w-full grid-cols-3">
@@ -945,7 +932,7 @@ export default function PitchBoard() {
                   <Input
                     id="pitch-appetite"
                     type="number"
-                    value={newPitch.appetiteDays}
+                    value={newPitch.appetiteDays ?? ''}
                     onChange={(e) => {
                       const value = e.target.value === '' ? 0 : parseInt(e.target.value);
                       setNewPitch({ ...newPitch, appetiteDays: value });
