@@ -3,6 +3,7 @@ package com.github.farzadsedaghatbin.shipflow.service;
 import com.github.farzadsedaghatbin.shipflow.dto.CreateShareLinkRequest;
 import com.github.farzadsedaghatbin.shipflow.dto.ShareLinkDTO;
 import com.github.farzadsedaghatbin.shipflow.dto.SharedViewDTO;
+import com.github.farzadsedaghatbin.shipflow.entity.Pitch;
 import com.github.farzadsedaghatbin.shipflow.entity.Project;
 import com.github.farzadsedaghatbin.shipflow.entity.ShareLink;
 import com.github.farzadsedaghatbin.shipflow.entity.enums.ShareResourceType;
@@ -106,8 +107,12 @@ public class ShareLinkService {
       projectService.requireProjectAccess(resourceId);
       return;
     }
-    Project project = pitchRepository.findByIdNotDeleted(resourceId).map(SharedViewService::projectOf)
+    Pitch pitch = pitchRepository.findByIdNotDeleted(resourceId)
         .orElseThrow(() -> new ResourceNotFoundException("Pitch not found with id: " + resourceId));
+    Project project = SharedViewService.projectOf(pitch);
+    if (project == null) {
+      throw new IllegalArgumentException("This pitch has no project yet. Move it to a project or bet it, then share it");
+    }
     projectService.requireProjectAccess(project.getId());
   }
 

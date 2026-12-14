@@ -106,6 +106,16 @@ class ShareLinkServiceTest {
   }
 
   @Test
+  @WithMockUser(username = "share-admin", roles = "ADMIN")
+  void saysWhatToDoWhenAPitchHasNoProjectYet() {
+    pitch.setProject(null);
+
+    assertThatThrownBy(() -> link(ShareResourceType.PITCH))
+        .isInstanceOf(IllegalArgumentException.class)
+        .hasMessageContaining("no project yet");
+  }
+
+  @Test
   @WithMockUser(username = "share-outsider", roles = "MANAGER")
   void aManagerCannotPublishAnotherProjectsPitch() {
     assertThatThrownBy(() -> link(ShareResourceType.PITCH)).isInstanceOf(AccessDeniedException.class);
