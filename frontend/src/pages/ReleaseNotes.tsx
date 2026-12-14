@@ -102,7 +102,7 @@ const releases: Release[] = [
       {
         icon: <Link2 className="h-5 w-5" />,
         title: 'Public Share Links',
-        description: 'Tokenized, revocable, no-login links for pitches, hill charts and the roadmap.',
+        description: 'Publish a read-only link to a pitch, a hill chart or a roadmap. Links can expire, can be switched off at any time, and are never indexed by search engines.',
       },
       {
         icon: <Users className="h-5 w-5" />,
