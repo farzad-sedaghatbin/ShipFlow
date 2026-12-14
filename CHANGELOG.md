@@ -4,6 +4,9 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+### Fixed
+- **A pitch created inside a project now remembers that project.** Before it was bet, a new pitch stored no project at all (the create request had no field for one), so it could not be attributed to the project it was made in. `POST /api/pitches` accepts an optional `projectId`, and the pitch board sends the current project. Pitches created earlier are unchanged; move them to a project or bet them.
+
 ### Added
 - **Public share links.** Admins and managers can publish a read-only link to a pitch, a hill chart or a project roadmap from its **Share** button, with an optional expiry, and switch it off at any time. The page needs no sign-in, is never indexed or cached, and shows only the plan itself: no people, comments, attachments, work logs or task descriptions. Only a hash of each token is stored. Operators can turn the feature off with `PUBLIC_SHARING_ENABLED=false`. New endpoints `GET/POST/DELETE /api/share-links` and `GET /api/public/share/{token}`; migration `V2026_12_14_0001`. Tests: `ShareLinkServiceTest`, `SharedViewContent.test.tsx`.
 - **Project and pitch templates, and project cloning.** Admins and managers can clone a project (epics, pitches, tasks and custom fields, all reset to not started) or mark it as a template that **New Project** offers under **Start from template**. A pitch's shaping fields and appetite can be saved as a pitch template and used to pre-fill a new pitch; only empty fields are filled. Members, comments, attachments, work logs and automations are never copied. New endpoints `POST /api/projects/{id}/clone`, `PUT /api/projects/{id}/template` and `GET/POST/DELETE /api/pitch-templates`; migration `V2026_12_13_0001`. Tests: `ProjectCloneServiceTest`, `CloneProjectDialog.test.tsx`, `pitchTemplate.test.ts`.

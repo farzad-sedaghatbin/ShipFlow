@@ -239,6 +239,13 @@ public class PitchService {
       pitch.setTeam(team);
     }
 
+    // A pre-cycle pitch records its project, or it belongs to none until it is bet
+    if (request.getProjectId() != null && pitch.getCycle() == null) {
+      projectPermissionService.requireProjectAccess(request.getProjectId());
+      pitch.setProject(projectRepository.findById(request.getProjectId()).orElseThrow(
+          () -> new ResourceNotFoundException("Project not found with id: " + request.getProjectId())));
+    }
+
     // Epic and Release linking
     if (request.getEpicId() != null) {
       Epic epic = epicRepository.findByIdNotDeleted(request.getEpicId())

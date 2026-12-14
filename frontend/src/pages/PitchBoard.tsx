@@ -320,6 +320,7 @@ export default function PitchBoard() {
       const response = await pitchService.create({
         ...newPitch,
         cycleId: requiresCycle && selectedCycle ? parseInt(selectedCycle) : undefined,
+        projectId: currentProject?.id,
         appetiteDays: newPitch.appetiteDays || undefined,
       });
       const createdPitch = response.data;
