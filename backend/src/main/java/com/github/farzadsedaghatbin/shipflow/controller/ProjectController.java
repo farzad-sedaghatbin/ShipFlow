@@ -1,9 +1,11 @@
 package com.github.farzadsedaghatbin.shipflow.controller;
 
+import com.github.farzadsedaghatbin.shipflow.dto.CloneProjectRequest;
 import com.github.farzadsedaghatbin.shipflow.dto.CreateProjectRequest;
 import com.github.farzadsedaghatbin.shipflow.dto.ProjectDTO;
 import com.github.farzadsedaghatbin.shipflow.entity.UserProject;
 import com.github.farzadsedaghatbin.shipflow.entity.enums.ProjectRole;
+import com.github.farzadsedaghatbin.shipflow.service.ProjectCloneService;
 import com.github.farzadsedaghatbin.shipflow.service.ProjectPermissionService;
 import com.github.farzadsedaghatbin.shipflow.service.ProjectService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -30,6 +32,7 @@ public class ProjectController {
 
   private final ProjectService projectService;
   private final ProjectPermissionService projectPermissionService;
+  private final ProjectCloneService projectCloneService;
 
   /**
    * Get all projects (ADMIN only). For regular users, use /my-projects endpoint.
@@ -125,6 +128,21 @@ public class ProjectController {
   public ResponseEntity<ProjectDTO> createProject(@Valid @RequestBody CreateProjectRequest request) {
     ProjectDTO created = projectService.create(request);
     return ResponseEntity.status(HttpStatus.CREATED).body(created);
+  }
+
+  @PostMapping("/{id}/clone")
+  @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER')")
+  @Operation(summary = "Clone a project", description = "Copies a project's structure and backlog into a new project")
+  public ResponseEntity<ProjectDTO> cloneProject(@PathVariable Long id,
+      @Valid @RequestBody CloneProjectRequest request) {
+    return ResponseEntity.status(HttpStatus.CREATED).body(projectCloneService.cloneProject(id, request));
+  }
+
+  @PutMapping("/{id}/template")
+  @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER')")
+  @Operation(summary = "Mark or unmark a project as a template")
+  public ResponseEntity<ProjectDTO> setTemplate(@PathVariable Long id, @RequestParam boolean value) {
+    return ResponseEntity.ok(projectService.setTemplate(id, value));
   }
 
   @PutMapping("/{id}")

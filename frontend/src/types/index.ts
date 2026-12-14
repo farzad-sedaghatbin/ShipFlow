@@ -94,6 +94,8 @@ export interface Project {
   ownerId?: number;
   ownerName?: string;
   isActive: boolean;
+  /** A template is an ordinary project that "Start from template" offers to copy. */
+  isTemplate?: boolean;
   enableRetrospectives?: boolean;
   /**
    * Project methodology type - determines available features and navigation.
@@ -135,6 +137,29 @@ export interface CreateProjectRequest {
    * Project methodology type. Defaults to SHAPE_UP if not provided.
    */
   projectType?: ProjectType;
+}
+
+export interface CloneProjectRequest {
+  name: string;
+  projectKey: string;
+  description?: string;
+  includeEpics: boolean;
+  includePitches: boolean;
+  includeTasks: boolean;
+  includeCustomFields: boolean;
+}
+
+export interface PitchTemplate {
+  id: number;
+  name: string;
+  /** Null or missing means every project can use the template. */
+  projectId?: number | null;
+  problemStatement?: string | null;
+  solution?: string | null;
+  rabbitHoles?: string | null;
+  risks?: string | null;
+  noGos?: string | null;
+  appetiteDays?: number | null;
 }
 
 // Cycle DTOs

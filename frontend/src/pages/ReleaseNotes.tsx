@@ -97,7 +97,7 @@ const releases: Release[] = [
       {
         icon: <Layers className="h-5 w-5" />,
         title: 'Project & Pitch Templates',
-        description: 'Start from a template instead of a blank page, and clone a whole project in one click.',
+        description: 'Clone a project or save it as a template for new ones, and pre-fill a pitch from a pitch template. History such as members, comments and work logs is not copied.',
       },
       {
         icon: <Link2 className="h-5 w-5" />,
