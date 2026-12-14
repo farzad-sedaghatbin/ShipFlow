@@ -122,6 +122,7 @@ public class UserService {
     assertSeatAvailable();
 
     UserRole roleToAssign = adminCaller ? request.getRole() : defaultRegistrationRole;
+    refuseGuestRole(roleToAssign);
 
     User user = User.builder().username(request.getUsername())
         .password(passwordEncoder.encode(request.getPassword())).role(roleToAssign).isActive(true).build();
@@ -190,7 +191,7 @@ public class UserService {
   ProjectRole mapUserRoleToProjectRole(UserRole userRole) {
     return switch (userRole) {
       case MEMBER -> ProjectRole.CONTRIBUTOR;
-      case READONLY -> ProjectRole.VIEWER;
+      case READONLY, GUEST -> ProjectRole.VIEWER;
       case MANAGER -> ProjectRole.MANAGER;
       case ADMIN -> null;
     };
@@ -263,6 +264,9 @@ public class UserService {
   public void updateUserProjectAssignments(Long userId, UpdateUserProjectsRequest request) {
     User user = userRepository.findById(userId)
         .orElseThrow(() -> new ResourceNotFoundException("User not found with id: " + userId));
+    if (user.getRole() == UserRole.GUEST) {
+      throw new IllegalArgumentException("A guest sees one project; invite them from that project instead");
+    }
 
     User currentUser = getCurrentAuthenticatedUser();
 
@@ -319,6 +323,16 @@ public class UserService {
     }
   }
 
+  /**
+   * Guests are only made by {@code GuestService}, which pins them to one project. Turning an
+   * existing account into a guest would leave it with API keys, teams and other projects.
+   */
+  private void refuseGuestRole(UserRole role) {
+    if (role == UserRole.GUEST) {
+      throw new IllegalArgumentException("Invite guests from a project; the guest role cannot be assigned here");
+    }
+  }
+
   private User getCurrentAuthenticatedUser() {
     Authentication auth = SecurityContextHolder.getContext().getAuthentication();
     if (auth == null || !auth.isAuthenticated()) {
@@ -333,6 +347,7 @@ public class UserService {
   public UserDTO updateRole(Long id, UserRole role) {
     User user = userRepository.findById(id)
         .orElseThrow(() -> new ResourceNotFoundException("User not found with id: " + id));
+    refuseGuestRole(role);
     user.setRole(role);
     user = userRepository.save(user);
     return toDTO(user);

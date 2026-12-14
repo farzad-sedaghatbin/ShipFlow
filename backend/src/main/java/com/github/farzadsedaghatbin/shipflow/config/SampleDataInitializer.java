@@ -47,6 +47,7 @@ public class SampleDataInitializer implements CommandLineRunner {
   private final ProjectAgreementRepository projectAgreementRepository;
   private final EvidenceRepository evidenceRepository;
   private final UserRepository userRepository;
+  private final com.github.farzadsedaghatbin.shipflow.repository.UserProjectRepository guestProjectRepository;
   private final PersonRepository personRepository;
   private final PasswordEncoder passwordEncoder;
   private final TaskRepository taskRepository;
@@ -1106,6 +1107,7 @@ public class SampleDataInitializer implements CommandLineRunner {
     createWorkflowAutomationSampleData(bankingProject);
     createCustomFieldSampleData(bankingProject);
     createTemplateSampleData(bankingProject, saraUser);
+    createGuestSampleData(bankingProject, saraUser);
     if (adminUser != null) {
       createMcpUsageSampleData(adminUser);
     }
@@ -1331,6 +1333,25 @@ public class SampleDataInitializer implements CommandLineRunner {
   }
 
   // ── Helper Methods ──────────────────────────────────────────────────────────
+
+  /** An external stakeholder who sees only the banking project through the guest portal. */
+  private void createGuestSampleData(Project project, User invitedBy) {
+    if (userRepository.existsByUsername("guest")) {
+      return;
+    }
+    createUser("guest", "demo123", UserRole.GUEST, null);
+    userRepository.findByUsername("guest")
+        .ifPresent(
+            guest ->
+                guestProjectRepository.save(
+                    com.github.farzadsedaghatbin.shipflow.entity.UserProject.builder()
+                        .user(guest)
+                        .project(project)
+                        .projectRole(
+                            com.github.farzadsedaghatbin.shipflow.entity.enums.ProjectRole.VIEWER)
+                        .grantedBy(invitedBy)
+                        .build()));
+  }
 
   /** A template project for "Start from template", and two pitch templates for "Use a template". */
   private void createTemplateSampleData(Project bankingProject, User owner) {

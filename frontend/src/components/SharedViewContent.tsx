@@ -3,6 +3,7 @@ import { Card, CardContent, CardHeader, CardTitle } from './ui/card';
 import { Badge } from './ui/badge';
 import { Markdown } from './ui/markdown';
 import { SharedView } from '../services/shareService';
+import { epicStatusLabel, pitchStatusLabel } from '../utils/statusLabel';
 
 const SECTIONS = ['description', 'problemStatement', 'solution', 'rabbitHoles', 'risks', 'noGos'] as const;
 
@@ -64,7 +65,7 @@ function Roadmap({ epics }: { epics: NonNullable<SharedView['roadmap']> }) {
           <CardHeader className="pb-2">
             <CardTitle className="text-base flex flex-wrap items-center gap-2">
               {epic.name}
-              <Badge variant="secondary">{epic.status.replace(/_/g, ' ')}</Badge>
+              <Badge variant="secondary">{epicStatusLabel(t, epic.status)}</Badge>
             </CardTitle>
             {(epic.startDate || epic.endDate) && (
               <p className="text-xs text-muted-foreground">
@@ -78,7 +79,7 @@ function Roadmap({ epics }: { epics: NonNullable<SharedView['roadmap']> }) {
                 {epic.pitches.map((pitch, j) => (
                   <li key={j} className="flex flex-wrap items-center gap-2">
                     <span>{pitch.title}</span>
-                    <Badge variant="outline">{pitch.status.replace(/_/g, ' ')}</Badge>
+                    <Badge variant="outline">{pitchStatusLabel(t, pitch.status)}</Badge>
                   </li>
                 ))}
               </ul>
@@ -101,7 +102,7 @@ export default function SharedViewContent({ view }: { view: SharedView }) {
         <h1 className="text-2xl font-bold">{pitch ? pitch.title : t('share.roadmapTitle')}</h1>
         {pitch && (
           <div className="mt-2 flex flex-wrap gap-2">
-            <Badge variant="secondary">{pitch.status.replace(/_/g, ' ')}</Badge>
+            <Badge variant="secondary">{pitchStatusLabel(t, pitch.status)}</Badge>
             {pitch.appetiteDays ? <Badge variant="outline">{t('share.appetite', { days: pitch.appetiteDays })}</Badge> : null}
           </div>
         )}
