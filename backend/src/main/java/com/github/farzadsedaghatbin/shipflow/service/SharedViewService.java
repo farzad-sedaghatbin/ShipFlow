@@ -3,6 +3,7 @@ package com.github.farzadsedaghatbin.shipflow.service;
 import com.github.farzadsedaghatbin.shipflow.dto.SharedViewDTO;
 import com.github.farzadsedaghatbin.shipflow.entity.Pitch;
 import com.github.farzadsedaghatbin.shipflow.entity.Project;
+import com.github.farzadsedaghatbin.shipflow.entity.enums.PitchStatus;
 import com.github.farzadsedaghatbin.shipflow.repository.EpicRepository;
 import com.github.farzadsedaghatbin.shipflow.repository.HillChartPointRepository;
 import com.github.farzadsedaghatbin.shipflow.repository.PitchRepository;
@@ -35,6 +36,11 @@ public class SharedViewService {
       return pitch.getProject();
     }
     return pitch.getCycle() != null ? pitch.getCycle().getProject() : null;
+  }
+
+  /** Ideas and drafts are still internal thinking: outsiders do not get them in lists. */
+  public static boolean isPublishable(Pitch pitch) {
+    return pitch.getStatus() != PitchStatus.IDEA && pitch.getStatus() != PitchStatus.DRAFT;
   }
 
   public Optional<SharedViewDTO> pitch(Long pitchId) {
@@ -76,7 +82,7 @@ public class SharedViewService {
             .thenComparing(com.github.farzadsedaghatbin.shipflow.entity.Epic::getId))
         .map(e -> new SharedViewDTO.Epic(e.getName(), e.getStatus().name(), e.getColor(), e.getTargetStartDate(),
             e.getTargetEndDate(),
-            e.getPitches().stream().filter(p -> p.getDeletedAt() == null)
+            e.getPitches().stream().filter(p -> p.getDeletedAt() == null && isPublishable(p))
                 .map(p -> new SharedViewDTO.RoadmapItem(p.getTitle(), p.getStatus().name())).toList()))
         .toList();
   }

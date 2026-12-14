@@ -780,7 +780,7 @@ export interface PitchWorkSummary {
 // MANAGER: Can manage cycles, pitches, teams, approve bets
 // MEMBER: Can create/update own work, contribute to pitches/tasks
 // READONLY: Read-only access across all resources
-export type UserRole = 'ADMIN' | 'MANAGER' | 'MEMBER' | 'READONLY';
+export type UserRole = 'ADMIN' | 'MANAGER' | 'MEMBER' | 'READONLY' | 'GUEST';
 
 export interface User {
   id: number;
