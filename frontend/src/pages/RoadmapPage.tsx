@@ -2,6 +2,7 @@ import type { MouseEvent as ReactMouseEvent } from 'react';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import ShareDialog from '../components/ShareDialog';
 import { formatLocalizedDate } from '../utils/dateLocalization';
 import {
   ChevronLeft,
@@ -809,6 +810,10 @@ export default function RoadmapPage() {
           <Button variant="outline" size="icon" onClick={() => navigatePeriod('next')}>
             <ChevronRight className="h-4 w-4" />
           </Button>
+
+          {currentProject && !isAllProjectsSelected && (
+            <ShareDialog resourceType="ROADMAP" resourceId={currentProject.id} />
+          )}
 
           <TooltipProvider>
             <Tooltip>

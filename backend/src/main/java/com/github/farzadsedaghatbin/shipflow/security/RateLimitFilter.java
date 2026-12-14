@@ -73,6 +73,9 @@ public class RateLimitFilter extends OncePerRequestFilter {
   private static final Duration JIRA_IMPORT_PERIOD = Duration.ofMinutes(1);
   private static final Duration PUBLIC_API_PERIOD = Duration.ofMinutes(1);
 
+  // Anonymous share links: throttled, and the token in the path is never written to the log
+  private static final String SHARE_PREFIX = "/api/public/share/";
+
   private static final int MAX_BUCKETS = 10_000;
 
 
@@ -122,7 +125,7 @@ public class RateLimitFilter extends OncePerRequestFilter {
       filterChain.doFilter(request, response);
     } else {
       long retryAfterSeconds = TimeUnit.NANOSECONDS.toSeconds(probe.getNanosToWaitForRefill()) + 1;
-      log.warn("Rate limit exceeded: ip={} path={} group={}", clientIp, path, limit.group);
+      log.warn("Rate limit exceeded: ip={} path={} group={}", clientIp, path.startsWith(SHARE_PREFIX) ? SHARE_PREFIX + "***" : path, limit.group);
       sendTooManyRequests(response, retryAfterSeconds);
     }
   }
@@ -146,6 +149,9 @@ public class RateLimitFilter extends OncePerRequestFilter {
         return new RateLimit("ai", aiCapacity, AI_PERIOD);
       }
       return new RateLimit("risk-read", riskReadCapacity, RISK_READ_PERIOD);
+    }
+    if (path.startsWith(SHARE_PREFIX)) {
+      return new RateLimit("share", publicApiCapacity, PUBLIC_API_PERIOD);
     }
     if (path.startsWith(PUBLIC_API_PREFIX)) {
       // A public integration API (CI pipelines, GitHub Actions, external tooling) needs a more
