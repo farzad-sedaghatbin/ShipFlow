@@ -93,7 +93,7 @@ public class GuestService {
   public GuestProjectDTO myProject() {
     Project project = currentGuestProject();
     return new GuestProjectDTO(project.getName(),
-        pitchRepository.findByProjectIdNotDeleted(project.getId()).stream()
+        pitchRepository.findByOwningProjectId(project.getId()).stream()
             .filter(SharedViewService::isPublishable)
             .sorted(Comparator.comparing(com.github.farzadsedaghatbin.shipflow.entity.Pitch::getId).reversed())
             .map(p -> new GuestProjectDTO.Item(p.getId(), p.getTitle(), p.getStatus().name())).toList());

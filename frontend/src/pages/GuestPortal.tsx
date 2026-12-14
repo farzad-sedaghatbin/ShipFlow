@@ -17,6 +17,7 @@ import { Skeleton } from '../components/ui/skeleton';
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '../components/ui/dialog';
 import { useAuth, useToast } from '../contexts';
 import { getUserFriendlyError } from '../utils/errorMessages';
+import { pitchStatusLabel } from '../utils/statusLabel';
 
 const passwordSchema = z.object({
   currentPassword: z.string().min(1, 'guest.currentRequired'),
@@ -151,7 +152,7 @@ export default function GuestPortal() {
                         onClick={() => setParams({ pitch: String(pitch.id) })}
                       >
                         <span>{pitch.title}</span>
-                        <Badge variant="secondary">{pitch.status.replace(/_/g, ' ')}</Badge>
+                        <Badge variant="secondary">{pitchStatusLabel(t, pitch.status)}</Badge>
                       </button>
                     </Card>
                   </li>
