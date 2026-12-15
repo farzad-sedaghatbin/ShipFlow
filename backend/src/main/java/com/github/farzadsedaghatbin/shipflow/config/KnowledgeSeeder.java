@@ -21,7 +21,7 @@ import org.springframework.stereotype.Component;
  */
 @Component
 @Slf4j
-@Order(2) // Run after SampleDataInitializer
+@Order(4) // Indexes what SampleDataInitializer (2) and QASampleDataInitializer (3) seeded
 @ConditionalOnProperty(name = "app.sample-data.enabled", havingValue = "true")
 public class KnowledgeSeeder implements CommandLineRunner {
 
