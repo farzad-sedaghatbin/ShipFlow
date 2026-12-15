@@ -5,6 +5,7 @@ All notable changes to this project will be documented in this file.
 ## [Unreleased]
 
 ### Fixed
+- **A fresh database with `app.sample-data.enabled=true` now gets the whole demo data set.** The seeder added the Scrum demo first and then skipped everything else because cycles existed, so a new install got only the Scrum project (and the Template and Guest demo data never ran). The check now happens before anything is seeded and also looks at projects, so an existing install (projects or cycles present) is never reseeded. The demo tasks also failed on PostgreSQL with a not-null violation on `tasks.project_id` once that check was passed; they now record their project. `QASampleDataInitializer` and `KnowledgeSeeder` now run after the seeder they depend on (they ran before it). Installs that already have the Scrum-only data are unchanged; use a new database to get the full demo. Tests: `SampleDataFreshInstallTest`, `SampleDataInitializerTest`.
 - **A pitch created inside a project now remembers that project.** Before it was bet, a new pitch stored no project at all (the create request had no field for one), so it could not be attributed to the project it was made in. `POST /api/pitches` accepts an optional `projectId`, and the pitch board sends the current project. Pitches created earlier are unchanged; move them to a project or bet them.
 
 ### Added
