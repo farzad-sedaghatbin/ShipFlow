@@ -41,6 +41,9 @@ class WikiPermissionServiceTest {
   @Mock
   private PermissionService permissionService;
 
+  @Mock
+  private UserService userService;
+
   @InjectMocks
   private WikiPermissionService wikiPermissionService;
 
@@ -49,6 +52,8 @@ class WikiPermissionServiceTest {
   @BeforeEach
   void setUp() {
     space = WikiSpace.builder().id(42L).name("Engineering").spaceKey("ENG").projectId(1L).createdBy(1L).build();
+    // By default the user belongs to the space's project; project-restriction tests override this.
+    when(userService.getAccessibleProjectIdsForUser(anyLong())).thenReturn(java.util.Set.of(1L));
   }
 
   // -----------------------------------------------------------------------
@@ -256,6 +261,32 @@ class WikiPermissionServiceTest {
 
       assertThat(wikiPermissionService.canRead(6L, space)).isTrue();
       assertThat(wikiPermissionService.canWrite(6L, space)).isFalse();
+    }
+
+    @Test
+    @DisplayName("project-linked space: member outside the project is denied despite RBAC")
+    void projectSpaceDeniedOutsideProject() {
+      User member = userWithRole(8L, UserRole.MEMBER);
+      when(userRepository.findById(8L)).thenReturn(Optional.of(member));
+      when(permissionService.hasPermission(UserRole.MEMBER, ResourceType.WIKI, PermissionType.READ)).thenReturn(true);
+      when(permissionService.hasPermission(UserRole.MEMBER, ResourceType.WIKI, PermissionType.UPDATE)).thenReturn(true);
+      when(userService.getAccessibleProjectIdsForUser(8L)).thenReturn(java.util.Set.of(99L));
+
+      assertThat(wikiPermissionService.canRead(8L, space)).isFalse();
+      assertThat(wikiPermissionService.canWrite(8L, space)).isFalse();
+    }
+
+    @Test
+    @DisplayName("project-linked space: member of the project keeps RBAC access")
+    void projectSpaceAllowedInsideProject() {
+      User member = userWithRole(9L, UserRole.MEMBER);
+      when(userRepository.findById(9L)).thenReturn(Optional.of(member));
+      when(permissionService.hasPermission(UserRole.MEMBER, ResourceType.WIKI, PermissionType.READ)).thenReturn(true);
+      when(permissionService.hasPermission(UserRole.MEMBER, ResourceType.WIKI, PermissionType.UPDATE)).thenReturn(false);
+      when(userService.getAccessibleProjectIdsForUser(9L)).thenReturn(java.util.Set.of(1L));
+
+      assertThat(wikiPermissionService.canRead(9L, space)).isTrue();
+      assertThat(wikiPermissionService.canWrite(9L, space)).isFalse();
     }
 
     @Test

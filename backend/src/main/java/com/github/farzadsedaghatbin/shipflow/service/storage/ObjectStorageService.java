@@ -46,7 +46,9 @@ public class ObjectStorageService {
           "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
           "application/json",
           "application/zip",
-          "application/x-zip-compressed");
+          "application/x-zip-compressed",
+          "application/x-zip",
+          "multipart/x-zip");
 
   private final StorageConfigService configService;
   private final ObjectStorageRegistry registry;
