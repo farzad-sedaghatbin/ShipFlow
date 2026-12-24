@@ -122,7 +122,7 @@ test.describe('Task Management', () => {
   test('notification bell is visible after login', async ({ page }) => {
     await page.goto('/dashboard');
     // Notification bell should be in the layout
-    const notifBell = page.locator('[aria-label*="notification"], [data-tour*="notification"], button:has(svg)').first();
+    const notifBell = page.getByRole('button', { name: /notification/i });
     await expect(notifBell).toBeVisible({ timeout: 10000 });
   });
 

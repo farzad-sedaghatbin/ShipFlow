@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { login, logout, waitForApp, ADMIN } from './helpers';
+import { login, logout, waitForApp, suppressFirstVisitPrompts, ADMIN } from './helpers';
 
 test.describe('Authentication', () => {
   test.beforeEach(async ({ page }) => {
@@ -18,6 +18,18 @@ test.describe('Authentication', () => {
     await expect(page).toHaveURL(/\/dashboard/);
     // Sidebar should be visible
     await expect(page.locator('[data-tour="sidebar"]')).toBeVisible();
+  });
+
+  // A fresh browser profile has not dismissed the passkey nudge, and the admin
+  // account has no passkey, so the prompt appears between sign-in and dashboard.
+  test('first sign-in offers a passkey, and "Not now" continues to the dashboard', async ({ page }) => {
+    await page.fill('#username', ADMIN.username);
+    await page.fill('#password', ADMIN.password);
+    await page.click('button[type="submit"]');
+    const prompt = page.getByRole('dialog', { name: /set up a passkey/i });
+    await expect(prompt).toBeVisible({ timeout: 15000 });
+    await prompt.getByRole('button', { name: /not now/i }).click();
+    await expect(page).toHaveURL(/\/dashboard/, { timeout: 15000 });
   });
 
   test('login with invalid credentials shows error', async ({ page }) => {
@@ -51,12 +63,7 @@ test.describe('Authentication', () => {
 
   test('remember username persists across page reload', async ({ page }) => {
     await page.goto('/login');
-    // Suppress first-visit overlays (same as login() helper) — this test
-    // submits the form manually so we must set the flags here explicitly.
-    await page.evaluate(() => {
-      localStorage.setItem('shipflow_welcome_shown', 'true');
-      localStorage.setItem('shipflow_tour_completed', 'true');
-    });
+    await suppressFirstVisitPrompts(page);
     await page.fill('#username', ADMIN.username);
     await page.fill('#password', ADMIN.password);
     // Remember checkbox must be present for this test to be meaningful

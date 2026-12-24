@@ -4,20 +4,31 @@ export const ADMIN = { username: 'admin', password: 'admin123' };
 export const BASE_URL = 'http://localhost:3000';
 
 /**
- * Log in with the given credentials and wait for the dashboard to load.
- * Also suppresses first-visit UI (welcome tour dialog, onboarding tour) so
- * overlays do not block subsequent interactions in tests.
+ * Mark every first-visit overlay as already seen. Call on any app page before
+ * signing in (localStorage is scoped to the origin).
+ *
+ * The two post-login nudges (passkey setup, PWA install) matter most: they are
+ * shown on the login page and hold navigation until answered, so without these
+ * flags a successful sign-in never reaches the dashboard. See
+ * src/components/PostLoginPrompts.tsx — any new prompt added there needs its
+ * key here too.
  */
-export async function login(page: Page, username = ADMIN.username, password = ADMIN.password) {
-  await page.goto('/login');
-  // Set localStorage flags BEFORE submitting the form so that when the
-  // dashboard mounts, WelcomeTourDialog and TourContext see the keys already
-  // set and never schedule the 1500 ms timer.  Setting them on /login works
-  // because localStorage is scoped to the origin (same host:port).
+export async function suppressFirstVisitPrompts(page: Page) {
   await page.evaluate(() => {
     localStorage.setItem('shipflow_welcome_shown', 'true');
     localStorage.setItem('shipflow_tour_completed', 'true');
+    localStorage.setItem('shipflow_passkey_prompt_dismissed', '1');
+    localStorage.setItem('shipflow_pwa_install_prompt_dismissed', '1');
   });
+}
+
+/**
+ * Log in with the given credentials and wait for the dashboard to load.
+ * First-visit UI is suppressed so overlays do not block the test.
+ */
+export async function login(page: Page, username = ADMIN.username, password = ADMIN.password) {
+  await page.goto('/login');
+  await suppressFirstVisitPrompts(page);
   await page.fill('#username', username);
   await page.fill('#password', password);
   await page.click('button[type="submit"]');
@@ -55,17 +66,13 @@ export async function waitForApp(page: Page) {
 }
 
 /**
- * Select the first Kanban project so that "New Task" is always enabled.
+ * Open the backlog on the first Kanban project so that "New Task" is enabled.
  *
- * The backlog "New Task" button is only enabled when a Kanban project is
- * active (Shape Up also requires a specific cycle to be selected).
- *
- * Strategy: call GET /api/projects, find the first KANBAN project by
- * projectType, then write its id directly into the `shipflow_selected_project_id`
- * localStorage key that ProjectContext reads on mount.  This approach is immune
- * to i18n text changes, Radix dropdown timing, and the SSE notification stream
- * that keeps network activity alive and causes waitForLoadState('networkidle')
- * to time-out indefinitely.
+ * The button needs a project to be selected. Call GET /api/projects, pick the
+ * first KANBAN one, and open `/backlog?project=<id>`, the app's own deep link.
+ * ProjectContext gives it priority over the stored selection; writing storage
+ * directly is not reliable, because the tab may already have saved
+ * "All Projects" in sessionStorage, which wins over localStorage.
  */
 export async function selectFirstProject(page: Page) {
   // AuthContext stores the JWT under this key after a successful login
@@ -89,13 +96,8 @@ export async function selectFirstProject(page: Page) {
 
   if (!projectId) return;
 
-  // Write the key that ProjectContext reads — avoids any UI interaction
-  await page.evaluate((id: string) => {
-    localStorage.setItem('shipflow_selected_project_id', id);
-  }, projectId);
-
-  // Navigate to backlog; wait for sidebar element rather than networkidle —
-  // the SSE notification stream keeps the network permanently active.
-  await page.goto('/backlog');
-  await page.locator('[data-tour="sidebar"]').waitFor({ timeout: 10000 });
+  await page.goto(`/backlog?project=${projectId}`);
+  // Wait for the selection to apply rather than for networkidle: the SSE
+  // notification stream keeps the network permanently active.
+  await expect(page.getByRole('button', { name: /current project/i })).not.toHaveAccessibleName(/all projects/i);
 }

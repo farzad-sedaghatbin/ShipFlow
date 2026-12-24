@@ -28,6 +28,8 @@ export interface BacklogHeaderProps {
   onCycleChange: (value: number | 'all') => void;
   onViewModeChange: (mode: ViewMode) => void;
   onNewTask: () => void;
+  /** False while the data a new task needs is still loading. */
+  newTaskReady?: boolean;
   onExportCsv?: () => void;
   /** Copies the current URL, which always encodes the active filters (see useBacklogPage). */
   onCopyLink?: () => void;
@@ -44,6 +46,7 @@ export function BacklogHeader({
   onCycleChange,
   onViewModeChange,
   onNewTask,
+  newTaskReady = true,
   onExportCsv,
   onCopyLink,
 }: BacklogHeaderProps) {
@@ -213,7 +216,7 @@ export function BacklogHeader({
             a task's cycle is now purely derived server-side from being linked to a pitch. */}
         {(() => {
           const isAllProjects = !currentProject;
-          const disabled = isAllProjects;
+          const disabled = isAllProjects || !newTaskReady;
           const hintKey = isAllProjects ? 'backlogPage.selectProjectToCreate' : null;
           return (
             <TooltipProvider>
