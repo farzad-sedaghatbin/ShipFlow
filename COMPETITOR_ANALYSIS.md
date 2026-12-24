@@ -27,6 +27,7 @@ ShipFlow targets teams that:
 | **Scrum mode (sprints, story points, burndown, velocity)** | ✅ (v1.1.0) | ✅ | ✅ | Partial | Partial | ❌ | ✅ |
 | **Triple mode (Shape Up + Kanban + Scrum per project)** | ✅ (v1.1.0) | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
 | **6-week cycles with betting table** | ✅ | ❌ | ❌ | ❌ | ❌ | Partial | ❌ |
+| **Public read-only links, guest access, project templates** | ✅ (v1.16.0) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | **Hill charts** | ✅ | ❌ | ❌ | ❌ | ❌ | ✅ | ❌ |
 | **Circuit breaker (appetite enforcement)** | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
 | **Pitch lifecycle (IDEA→DRAFT→SHAPED→BET)** | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |

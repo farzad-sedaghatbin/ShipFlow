@@ -87,6 +87,7 @@ docker compose up -d
   - Automatic UI adaptation based on project type (cycles hidden for Kanban; sprint goal/story points surfaced for Scrum)
   - Default "Continuous Flow" cycle created automatically for Kanban projects
   - Pitch and scope fields hidden in Kanban/Scrum projects (Shape Up concepts)
+- **Guest Access** *(v1.16.0)*: External stakeholders sign in and see only one project's shaped pitches, progress and roadmap, read-only
 - **Public Share Links** *(v1.16.0)*: Read-only links to a pitch, hill chart or roadmap for people without an account, with expiry and instant revocation; never indexed by search engines (`PUBLIC_SHARING_ENABLED=false` turns them off)
 - **Templates & Project Cloning** *(v1.16.0)*: Clone a project (epics, pitches, tasks and custom fields, reset to not started), save it as a template for **New Project**, and pre-fill new pitches from reusable pitch templates. Members, comments, attachments, work logs and automations are not copied
 - **Cycles**: 6-week development cycles with betting table (Shape Up projects)

@@ -107,7 +107,8 @@ public class SecurityConfig {
         .addFilterBefore(maliciousHeaderFilter, UsernamePasswordAuthenticationFilter.class)
         .addFilterBefore(mcpAuthFilter, UsernamePasswordAuthenticationFilter.class)
         .addFilterBefore(apiKeyAuthenticationFilter, UsernamePasswordAuthenticationFilter.class)
-        .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
+        .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class)
+        .addFilterAfter(new GuestAccessFilter(), JwtAuthenticationFilter.class);
 
     return http.build();
   }

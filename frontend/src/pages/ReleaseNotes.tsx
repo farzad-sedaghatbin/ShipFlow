@@ -107,7 +107,7 @@ const releases: Release[] = [
       {
         icon: <Users className="h-5 w-5" />,
         title: 'Guest Access',
-        description: 'Invite an external stakeholder into a single project without giving them the rest of the workspace.',
+        description: 'Invite an external stakeholder to one project: they sign in and read its shaped pitches, progress and roadmap, and nothing else.',
       },
     ],
   },

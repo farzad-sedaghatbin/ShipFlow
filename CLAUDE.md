@@ -174,6 +174,14 @@ ShipFlow is **methodology-agnostic** — supports Shape Up + Kanban + Scrum (v1.
 | S70 | Agent actions via the existing MCP write-tool layer, propose→confirm (`AgentActionService` → `McpToolDispatcher.executeWriteToolAs`, allow-list in `AgentActionCatalog`, table `agent_action_proposals`, Apply/Dismiss in `AgentProposals.tsx`); plus `projectId` in knowledge-chunk metadata (`KnowledgeProjectResolver`) so `SecurityDocumentFilter` can scope RAG by project — **new chunks only**, existing ones are not relabelled | ✅ done |
 | S71 | Agent loops as Workflow Automation action types (`AGENT_STANDUP_DIGEST` / `AGENT_CYCLE_HEALTH_CHECK` / `AGENT_BETTING_PREP`) on a new `SCHEDULE` trigger: `WorkflowSchedule` + `WorkflowScheduler` (claimed via `next_run_at`, multi-replica safe), `service/agent/loop/*` (builders, `AgentLoopNarrator`, `AgentLoopDelivery`), preview + run-now endpoints, schedule/agent sections in the rule form; help guide `33-agent-loops.md`. **All three ShipFlow Agent sessions (S69–S71) are done and shipped as v1.15.0.** | ✅ done |
 
+### v1.16.0 session map (built 2026-12-14, not yet released)
+
+| Session | Task | Status |
+|---------|------|--------|
+| S72 | Project/pitch templates and clone project | ✅ built |
+| S73 | Public read-only share links (pitch, hill chart, roadmap) | ✅ built |
+| S74 | Guest access: one project, guest portal, deny-by-default filter | ✅ built |
+
 ### Future milestones overview
 
 > **Renumbered 2026-09-09** — see the versioning note above. Session numbers (S69 onward) are unchanged; only the version label each range ships under moved up by one.
@@ -537,6 +545,14 @@ Plugins add UI through **data, never code**: `UiContributionPlugin` (SDK 1.1.0) 
 3. **To add an icon**: add the name to `PluginUiSanitizer.ALLOWED_ICONS` **and** `frontend/src/config/pluginIcons.ts` (they must match).
 4. Role and project rules are enforced in `PluginUiService`, never only in the frontend. Anything new a plugin returns must go through `PluginUiSanitizer`.
 5. **Changing the SDK**: add a new interface or `default` methods — never a new abstract method on a released interface (it breaks every compiled plugin). Bump `shipflow-plugin-api`'s version and the pins in `backend/pom.xml`, `sample-plugin` and the archetype.
+
+### Let outsiders see something new (share links and guests)
+
+Guests (`UserRole.GUEST`) and anonymous share links read through one narrow projection, `SharedViewDTO` / `SharedViewService`. Never hand either of them a normal DTO.
+
+1. Add only fields that are safe for anyone on the internet to read (no people, e-mail addresses, comments, attachments, work logs, task descriptions).
+2. For a new guest endpoint, put it under `/api/guest/`, check the guest's own project in the service, and add it to the allow list in `GuestAccessFilter`. Everything not on that list is refused to guests, which is the point: do not widen it with patterns.
+3. Extend `GuestAccessTest` (it runs a real token through the real security chain, which the other MockMvc tests do not).
 
 ### Add a new public page or blog post
 

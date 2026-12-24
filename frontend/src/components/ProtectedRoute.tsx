@@ -1,8 +1,10 @@
 import { Navigate, useLocation } from 'react-router-dom';
 import { Loader2 } from 'lucide-react';
 import { useAuth } from '../contexts';
-import { ReactNode } from 'react';
+import { lazy, ReactNode, Suspense } from 'react';
 import { buildLoginPath, toRelativePath } from '../lib/redirect';
+
+const GuestPortal = lazy(() => import('../pages/GuestPortal'));
 
 interface ProtectedRouteProps {
   children: ReactNode;
@@ -31,6 +33,15 @@ export default function ProtectedRoute({ children, requiredRoles }: ProtectedRou
         state={{ from: location }}
         replace
       />
+    );
+  }
+
+  // Guests get their own portal in place of the whole application, whatever URL they open
+  if (user?.role === 'GUEST') {
+    return (
+      <Suspense fallback={null}>
+        <GuestPortal />
+      </Suspense>
     );
   }
 

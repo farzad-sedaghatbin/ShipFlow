@@ -1,5 +1,6 @@
 package com.github.farzadsedaghatbin.shipflow.service.email;
 
+import com.github.farzadsedaghatbin.shipflow.entity.UserRole;
 import com.github.farzadsedaghatbin.shipflow.repository.UserRepository;
 import java.util.Optional;
 import lombok.RequiredArgsConstructor;
@@ -30,7 +31,8 @@ public class EmailRecipientService {
     if (userId == null) {
       return Optional.empty();
     }
-    return userRepository.findById(userId).flatMap(user -> {
+    // Guests are outsiders: notifications quote internal work, so none is ever mailed to them
+    return userRepository.findById(userId).filter(user -> user.getRole() != UserRole.GUEST).flatMap(user -> {
       String address = EmailAddressResolver.of(user);
       if (address == null) {
         return Optional.empty();
