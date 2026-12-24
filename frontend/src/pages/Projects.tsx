@@ -17,6 +17,8 @@ import {
   Kanban,
   ListTodo,
   Workflow,
+  Copy,
+  LayoutTemplate,
 } from 'lucide-react';
 import { Card, CardContent, CardFooter } from '../components/ui/card';
 import { Button } from '../components/ui/button';
@@ -40,9 +42,18 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from '../components/ui/tooltip';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '../components/ui/select';
+import CloneProjectDialog from '../components/CloneProjectDialog';
+import { generateProjectKey } from '../utils/projectKey';
 import { Project, CreateProjectRequest } from '../types';
 import projectService from '../services/projectService';
-import { useToast, useProject } from '../contexts';
+import { useToast, useProject, useAuth } from '../contexts';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { getUserFriendlyError } from '../utils/errorMessages';
 import LoadingButton from '../components/LoadingButton';
@@ -80,6 +91,11 @@ export default function Projects() {
   });
   const { showToast } = useToast();
   const { refreshProjects, selectProject } = useProject();
+  const { user } = useAuth();
+  const canManageTemplates = user?.role === 'ADMIN' || user?.role === 'MANAGER';
+  const [cloneSource, setCloneSource] = useState<Project | null>(null);
+  const [templateId, setTemplateId] = useState<number | null>(null);
+  const templateProjects = projects.filter((p) => p.isTemplate);
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
 
@@ -108,6 +124,7 @@ export default function Projects() {
   };
 
   const handleOpenDialog = useCallback((project?: Project) => {
+    setTemplateId(null);
     if (project) {
       setEditingProject(project);
       setFormData({
@@ -182,6 +199,21 @@ export default function Projects() {
       if (editingProject) {
         await projectService.update(editingProject.id, formData);
         showToast(t('projects.updateSuccess'), 'success');
+      } else if (templateId) {
+        // Colour, logo and methodology come from the template on the server
+        await handleCloned(
+          await projectService.clone(templateId, {
+            name: formData.name,
+            projectKey: formData.projectKey,
+            description: formData.description?.trim() || undefined,
+            includeEpics: true,
+            includePitches: true,
+            includeTasks: true,
+            includeCustomFields: true,
+          }),
+        );
+        showToast(t('projects.createSuccess'), 'success');
+        return;
       } else {
         await projectService.create(formData);
         showToast(t('projects.createSuccess'), 'success');
@@ -193,6 +225,37 @@ export default function Projects() {
       showToast(getUserFriendlyError(error, t('projects.errors.saveFailed')), 'error');
     } finally {
       setSaving(false);
+    }
+  };
+
+  /** Switches to the freshly cloned project; the list is reloaded when the user comes back. */
+  const handleCloned = async (created: Project) => {
+    handleCloseDialog();
+    setCloneSource(null);
+    await refreshProjects();
+    selectProject(created);
+    navigate(`/projects/${created.id}`);
+  };
+
+  const handleToggleTemplate = async (project: Project) => {
+    try {
+      await projectService.setTemplate(project.id, !project.isTemplate);
+      showToast(
+        t(project.isTemplate ? 'projects.template.removed' : 'projects.template.saved'),
+        'success',
+      );
+      loadProjects();
+      refreshProjects();
+    } catch (error) {
+      showToast(getUserFriendlyError(error, t('projects.template.failed')), 'error');
+    }
+  };
+
+  const handleTemplateChange = (value: string) => {
+    const template = templateProjects.find((p) => String(p.id) === value);
+    setTemplateId(template ? template.id : null);
+    if (template) {
+      setFormData((prev) => ({ ...prev, projectType: template.projectType }));
     }
   };
 
@@ -243,18 +306,6 @@ export default function Projects() {
   const handleCardClick = (project: Project) => {
     selectProject(project);
     navigate(`/projects/${project.id}`);
-  };
-
-  const generateProjectKey = (name: string) => {
-    // Auto-generate project key from name
-    const words = name.trim().split(/\s+/);
-    let key = '';
-    if (words.length === 1) {
-      key = words[0].substring(0, 4).toUpperCase();
-    } else {
-      key = words.map(w => w[0]).join('').toUpperCase().substring(0, 6);
-    }
-    return key.replace(/[^A-Z0-9]/g, '');
   };
 
   const handleNameChange = (name: string) => {
@@ -441,6 +492,12 @@ export default function Projects() {
                       )}
                     </>
                   )}
+                  {project.isTemplate && (
+                    <Badge variant="outline" className="flex items-center gap-1 text-amber-600 border-amber-600">
+                      <LayoutTemplate className="h-3 w-3" />
+                      {t('projects.template.badge')}
+                    </Badge>
+                  )}
                   {!project.isActive && (
                     <Badge variant="secondary">{t('projects.archived')}</Badge>
                   )}
@@ -453,7 +510,7 @@ export default function Projects() {
                 )}
               </CardContent>
 
-              <CardFooter className="justify-end gap-1 pt-0">
+              <CardFooter className="flex-wrap justify-end gap-1 pt-0">
                 <TooltipProvider>
                   <Tooltip>
                     <TooltipTrigger asChild>
@@ -515,6 +572,51 @@ export default function Projects() {
                     </TooltipTrigger>
                     <TooltipContent>{t('common.edit')}</TooltipContent>
                   </Tooltip>
+                  {canManageTemplates && (
+                    <>
+                      <Tooltip>
+                        <TooltipTrigger asChild>
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setCloneSource(project);
+                            }}
+                            aria-label={t('projects.clone.actionFor', { name: project.name })}
+                          >
+                            <Copy className="h-4 w-4" aria-hidden="true" />
+                          </Button>
+                        </TooltipTrigger>
+                        <TooltipContent>{t('projects.clone.title')}</TooltipContent>
+                      </Tooltip>
+                      <Tooltip>
+                        <TooltipTrigger asChild>
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              handleToggleTemplate(project);
+                            }}
+                            aria-label={t(
+                              project.isTemplate ? 'projects.template.removeFor' : 'projects.template.saveFor',
+                              { name: project.name },
+                            )}
+                            aria-pressed={!!project.isTemplate}
+                          >
+                            <LayoutTemplate
+                              className={cn('h-4 w-4', project.isTemplate && 'text-amber-600')}
+                              aria-hidden="true"
+                            />
+                          </Button>
+                        </TooltipTrigger>
+                        <TooltipContent>
+                          {t(project.isTemplate ? 'projects.template.remove' : 'projects.template.save')}
+                        </TooltipContent>
+                      </Tooltip>
+                    </>
+                  )}
                   <Tooltip>
                     <TooltipTrigger asChild>
                       <Button 
@@ -574,6 +676,29 @@ export default function Projects() {
             </DialogTitle>
           </DialogHeader>
           <div className="space-y-4 py-4 overflow-y-auto flex-1">
+            {!editingProject && canManageTemplates && templateProjects.length > 0 && (
+              <div className="space-y-2">
+                <Label htmlFor="project-template">{t('projects.template.startFrom')}</Label>
+                <Select value={templateId ? String(templateId) : 'none'} onValueChange={handleTemplateChange}>
+                  <SelectTrigger id="project-template">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="none">{t('projects.template.none')}</SelectItem>
+                    {templateProjects.map((template) => (
+                      <SelectItem key={template.id} value={String(template.id)}>
+                        {template.name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                {templateId && (
+                  <p className="text-xs text-muted-foreground">
+                    {t('projects.template.startHint')} {t('projects.clone.notCopied')}
+                  </p>
+                )}
+              </div>
+            )}
             <div className="space-y-2">
               <Label htmlFor="name">{t('projects.projectName')} *</Label>
               <Input
@@ -615,9 +740,10 @@ export default function Projects() {
               <div className="grid grid-cols-3 gap-3">
                 <button
                   type="button"
+                  disabled={!!templateId}
                   onClick={() => setFormData({ ...formData, projectType: 'SHAPE_UP' })}
                   className={cn(
-                    'flex flex-col items-center gap-2 p-4 rounded-lg border-2 transition-all',
+                    'flex flex-col items-center gap-2 p-4 rounded-lg border-2 transition-all disabled:cursor-not-allowed disabled:opacity-60',
                     formData.projectType === 'SHAPE_UP'
                       ? 'border-primary bg-primary/10'
                       : 'border-muted hover:border-muted-foreground/50'
@@ -639,9 +765,10 @@ export default function Projects() {
                 </button>
                 <button
                   type="button"
+                  disabled={!!templateId}
                   onClick={() => setFormData({ ...formData, projectType: 'KANBAN' })}
                   className={cn(
-                    'flex flex-col items-center gap-2 p-4 rounded-lg border-2 transition-all',
+                    'flex flex-col items-center gap-2 p-4 rounded-lg border-2 transition-all disabled:cursor-not-allowed disabled:opacity-60',
                     formData.projectType === 'KANBAN'
                       ? 'border-primary bg-primary/10'
                       : 'border-muted hover:border-muted-foreground/50'
@@ -663,9 +790,10 @@ export default function Projects() {
                 </button>
                 <button
                   type="button"
+                  disabled={!!templateId}
                   onClick={() => setFormData({ ...formData, projectType: 'SCRUM' })}
                   className={cn(
-                    'flex flex-col items-center gap-2 p-4 rounded-lg border-2 transition-all',
+                    'flex flex-col items-center gap-2 p-4 rounded-lg border-2 transition-all disabled:cursor-not-allowed disabled:opacity-60',
                     formData.projectType === 'SCRUM'
                       ? 'border-primary bg-primary/10'
                       : 'border-muted hover:border-muted-foreground/50'
@@ -696,35 +824,39 @@ export default function Projects() {
                 rows={3}
               />
             </div>
-            <div className="space-y-2">
-              <Label>{t('projects.projectColor')}</Label>
-              <div className="flex flex-wrap gap-2" role="radiogroup" aria-label={t('projects.selectColor')}>
-                {PROJECT_COLORS.map((color) => (
-                  <button
-                    key={color}
-                    type="button"
-                    role="radio"
-                    onClick={() => setFormData({ ...formData, color })}
-                    className={cn(
-                      'w-9 h-9 rounded-full transition-transform hover:scale-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
-                      formData.color === color && 'ring-2 ring-offset-2 ring-foreground'
-                    )}
-                    style={{ backgroundColor: color }}
-                    aria-label={t('projects.selectColorValue', { color })}
-                    aria-checked={formData.color === color}
+            {!templateId && (
+              <>
+                <div className="space-y-2">
+                  <Label>{t('projects.projectColor')}</Label>
+                  <div className="flex flex-wrap gap-2" role="radiogroup" aria-label={t('projects.selectColor')}>
+                    {PROJECT_COLORS.map((color) => (
+                      <button
+                        key={color}
+                        type="button"
+                        role="radio"
+                        onClick={() => setFormData({ ...formData, color })}
+                        className={cn(
+                          'w-9 h-9 rounded-full transition-transform hover:scale-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
+                          formData.color === color && 'ring-2 ring-offset-2 ring-foreground'
+                        )}
+                        style={{ backgroundColor: color }}
+                        aria-label={t('projects.selectColorValue', { color })}
+                        aria-checked={formData.color === color}
+                      />
+                    ))}
+                  </div>
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="logoUrl">{t('projects.logoUrl')}</Label>
+                  <Input
+                    id="logoUrl"
+                    value={formData.logoUrl || ''}
+                    onChange={(e) => setFormData({ ...formData, logoUrl: e.target.value })}
+                    placeholder={t('projects.logoUrlPlaceholder')}
                   />
-                ))}
-              </div>
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="logoUrl">{t('projects.logoUrl')}</Label>
-              <Input
-                id="logoUrl"
-                value={formData.logoUrl || ''}
-                onChange={(e) => setFormData({ ...formData, logoUrl: e.target.value })}
-                placeholder={t('projects.logoUrlPlaceholder')}
-              />
-            </div>
+                </div>
+              </>
+            )}
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={handleCloseDialog} disabled={saving}>
@@ -740,6 +872,8 @@ export default function Projects() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      <CloneProjectDialog source={cloneSource} onClose={() => setCloneSource(null)} onCloned={handleCloned} />
 
       {/* Delete Confirmation Dialog */}
       <Dialog open={deleteDialog.open} onOpenChange={(open) => setDeleteDialog({ open, project: deleteDialog.project })}>

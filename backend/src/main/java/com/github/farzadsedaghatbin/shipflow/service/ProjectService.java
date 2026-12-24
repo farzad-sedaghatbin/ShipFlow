@@ -331,6 +331,16 @@ public class ProjectService {
 
   @CacheEvict(value = "projects", allEntries = true)
   @Transactional
+  public ProjectDTO setTemplate(Long id, boolean template) {
+    requireProjectAccess(id);
+    Project project = projectRepository.findById(id)
+        .orElseThrow(() -> new ResourceNotFoundException("Project not found with id: " + id));
+    project.setIsTemplate(template);
+    return toDTO(projectRepository.save(project));
+  }
+
+  @CacheEvict(value = "projects", allEntries = true)
+  @Transactional
   public void delete(Long id) {
     Project project = projectRepository.findById(id)
         .orElseThrow(() -> new ResourceNotFoundException("Project not found with id: " + id));
@@ -360,7 +370,7 @@ public class ProjectService {
         .description(project.getDescription()).color(project.getColor()).logoUrl(project.getLogoUrl())
         .ownerId(project.getOwner() != null ? project.getOwner().getId() : null)
         .ownerName(project.getOwner() != null ? project.getOwner().getUsername() : null)
-        .isActive(project.getIsActive()).projectType(project.getProjectType()).createdAt(project.getCreatedAt())
+        .isActive(project.getIsActive()).isTemplate(project.getIsTemplate()).projectType(project.getProjectType()).createdAt(project.getCreatedAt())
         .updatedAt(project.getUpdatedAt()).cycleCount((int) cycleCount).activeCycleCount((int) activeCycleCount)
         .userProjectRole(userProjectRole != null ? userProjectRole.name() : null).build();
   }

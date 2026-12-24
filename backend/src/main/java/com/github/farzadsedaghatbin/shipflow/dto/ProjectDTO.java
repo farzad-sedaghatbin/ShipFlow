@@ -22,6 +22,7 @@ public class ProjectDTO {
   private Long ownerId;
   private String ownerName;
   private Boolean isActive;
+  private Boolean isTemplate;
 
   /**
    * Project methodology type. SHAPE_UP: 6-week cycles with betting, pitches, and

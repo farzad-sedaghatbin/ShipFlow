@@ -27,6 +27,7 @@ import { NotesList } from '../components/NotesList';
 import { EntityHistoryDialog } from '../components/EntityHistoryDialog';
 import { useToast, useProject, useAuth, useBreadcrumbLabel } from '../contexts';
 import { MoveToProjectDialog } from '../components/MoveToProjectDialog';
+import SaveAsTemplateDialog from '../components/SaveAsTemplateDialog';
 import { getUserFriendlyError } from '../utils/errorMessages';
 import { Button } from '../components/ui/button';
 import { FolderInput } from 'lucide-react';
@@ -54,6 +55,7 @@ export default function PitchDetail() {
   const { currentProject } = useProject();
   const { user } = useAuth();
   const isAdmin = user?.role === 'ADMIN';
+  const canSaveTemplate = isAdmin || user?.role === 'MANAGER';
   const [moveDialogOpen, setMoveDialogOpen] = useState(false);
   const [pitch, setPitch] = useState<Pitch | null>(null);
   // A shared link to another project's pitch opens under that project, not this tab's last one.
@@ -622,12 +624,15 @@ export default function PitchDetail() {
         onEpicChange={handleEpicChange}
       />
 
-      {isAdmin && (
-        <div className="flex justify-end mb-2">
-          <Button variant="outline" size="sm" onClick={() => setMoveDialogOpen(true)}>
-            <FolderInput className="h-4 w-4 mr-2" />
-            {t('moveToProject.confirm')}
-          </Button>
+      {canSaveTemplate && (
+        <div className="flex flex-wrap justify-end gap-2 mb-2">
+          {pitch.projectId != null && <SaveAsTemplateDialog pitch={{ ...pitch, projectId: pitch.projectId }} />}
+          {isAdmin && (
+            <Button variant="outline" size="sm" onClick={() => setMoveDialogOpen(true)}>
+              <FolderInput className="h-4 w-4 mr-2" />
+              {t('moveToProject.confirm')}
+            </Button>
+          )}
         </div>
       )}
 

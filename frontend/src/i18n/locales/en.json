@@ -618,7 +618,36 @@
       "updateStatusFailed": "Failed to update project status"
     },
     "cannotDeleteWithCycles": "Cannot delete project with cycles",
-    "deleteDisabledScrum": "Cannot delete a Scrum project that has sprints"
+    "deleteDisabledScrum": "Cannot delete a Scrum project that has sprints",
+    "clone": {
+      "title": "Clone project",
+      "actionFor": "Clone {{name}}",
+      "description": "Create a new project from the plan of {{name}}.",
+      "include": "Copy",
+      "includeEpics": "Epics",
+      "includePitches": "Pitches (reset to not bet)",
+      "includeTasks": "Tasks (reset to Backlog)",
+      "includeCustomFields": "Custom fields",
+      "notCopied": "Members, comments, attachments, work logs and automations are not copied. Assignees, dates, cycles and releases are cleared.",
+      "submit": "Clone",
+      "cloning": "Cloning...",
+      "success": "Project cloned",
+      "failed": "Could not clone the project",
+      "nameTooShort": "Project name must be at least 2 characters"
+    },
+    "template": {
+      "badge": "Template",
+      "save": "Save as template",
+      "saveFor": "Save {{name}} as a template",
+      "remove": "Remove template",
+      "removeFor": "Remove {{name}} from templates",
+      "saved": "Project saved as a template",
+      "removed": "Project is no longer a template",
+      "failed": "Could not update the template setting",
+      "startFrom": "Start from template",
+      "none": "Blank project",
+      "startHint": "Type, colour, logo and plan are copied from the template."
+    }
   },
   "projectRequired": {
     "title": "Select a Project",
@@ -4341,6 +4370,21 @@
     "tryDifferentSearch": "Try a different search term",
     "personCreatedUserFailed": "Person created, but the user account could not be created. Create it from User Management."
   },
+  "pitchTemplates": {
+    "use": "Use a template",
+    "choose": "Choose a template",
+    "fillHint": "A template fills empty fields only. Text you typed is kept.",
+    "delete": "Delete template",
+    "deleteConfirm": "Delete the template \"{{name}}\"? Pitches created from it are not affected.",
+    "deleted": "Template deleted",
+    "deleteFailed": "Could not delete the template",
+    "saveAs": "Save as template",
+    "saveDescription": "Saves the problem, solution, rabbit holes, risks, no-gos and appetite for new pitches in this project.",
+    "name": "Template name",
+    "nameRequired": "Template name is required",
+    "saved": "Template saved",
+    "saveFailed": "Could not save the template"
+  },
   "pitchBoard": {
     "title": "Pitch Board",
     "allProjects": "All Projects",
@@ -5924,7 +5968,7 @@
     "shipped11510Item1Desc": "A person can no longer be given a second account by mistake, which used to stop everyone from seeing assignee names and creating tasks.",
     "phase116Theme": "Time to Value",
     "phase116Item0Title": "Project & Pitch Templates",
-    "phase116Item0Desc": "Start from a template instead of a blank page, and clone a whole project in one click.",
+    "phase116Item0Desc": "Clone a project or save it as a template for new ones, and pre-fill a pitch from a pitch template. History such as members, comments and work logs is not copied.",
     "phase116Item1Title": "Public Share Links",
     "phase116Item1Desc": "Tokenized, revocable, no-login links for pitches, hill charts and the roadmap.",
     "phase116Item2Title": "Guest Access",

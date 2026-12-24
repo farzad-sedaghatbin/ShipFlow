@@ -56,6 +56,11 @@ public class Project {
   @Builder.Default
   private Boolean enableRetrospectives = true; // Default ON for all teams/projects
 
+  /** A template is an ordinary project that "New from template" offers to copy. */
+  @Column(nullable = false)
+  @Builder.Default
+  private Boolean isTemplate = false;
+
   @Column(nullable = false)
   private LocalDateTime createdAt;
 
@@ -75,6 +80,9 @@ public class Project {
     createdAt = LocalDateTime.now();
     if (isActive == null) {
       isActive = true;
+    }
+    if (isTemplate == null) {
+      isTemplate = false;
     }
     if (enableRetrospectives == null) {
       enableRetrospectives = true;
