@@ -101,11 +101,12 @@ public class SampleDataInitializer implements CommandLineRunner {
     // misrepresent what a fresh self-hosted install actually looks like. See CLAUDE.md's
     // 2026-09-07 licensing Architectural Decisions Log entry.
 
-    // Always seed the Scrum demo project independently so it appears even when
-    // the rest of the sample data was already seeded by an older version.
-    seedScrumDemoProjectIfAbsent();
-
-    if (cycleRepository.count() > 0) {
+    // Decide this BEFORE seeding anything: the Scrum demo creates cycles of its own, so a check
+    // made afterwards sees them on a brand-new database and skips everything else. Projects are
+    // counted too, so an install with real projects but no cycles yet is left alone.
+    if (projectRepository.count() > 0 || cycleRepository.count() > 0) {
+      // Back-fill the Scrum demo for installs seeded by a version that did not have it.
+      seedScrumDemoProjectIfAbsent();
       log.info("Sample data already exists, skipping initialization");
       return;
     }
@@ -142,9 +143,7 @@ public class SampleDataInitializer implements CommandLineRunner {
     User aliUser = userRepository.findByUsername("ali").orElse(null);
     User minaUser = userRepository.findByUsername("mina").orElse(null);
 
-    // seedScrumDemoProjectIfAbsent() above deferred on a truly fresh DB (no users existed
-    // yet at that point) — now that the seed users exist, actually seed it. seedScrumDemoProject
-    // self-guards against a duplicate MAS project, so this is safe to call unconditionally.
+    // Seeded here, after the demo users exist, so that 'sara' owns it and its tasks are assigned.
     seedScrumDemoProject(saraUser, aliPerson, minaPerson, saraPerson);
 
     // ── Projects ──────────────────────────────────────────────────────────────
@@ -1496,6 +1495,9 @@ public class SampleDataInitializer implements CommandLineRunner {
             .estimateHours(estimateHours)
             .actualHours(actualHours)
             .cycle(cycle)
+            // tasks.project_id is NOT NULL; H2 does not enforce it because the schema there comes
+            // from the entities, where the relation is nullable.
+            .project(cycle.getProject())
             .assignee(assignee)
             .pairAssignee(pairAssignee)
             .createdBy(createdBy)
