@@ -20,6 +20,7 @@ const CompetitorsComparison = lazy(() => import('./pages/CompetitorsComparison')
 const PublicRoadmap = lazy(() => import('./pages/PublicRoadmap'));
 const Blog = lazy(() => import('./pages/Blog'));
 const BlogPost = lazy(() => import('./pages/BlogPost'));
+const SharedPage = lazy(() => import('./pages/SharedPage'));
 
 // Core app pages
 const Dashboard = lazy(() => import('./pages/Dashboard'));
@@ -218,6 +219,7 @@ function App() {
         <Route path="/blog" element={<Blog />} />
         <Route path="/blog/:slug" element={<BlogPost />} />
         <Route path="/login" element={<Login />} />
+        <Route path="/share/:token" element={<SharedPage />} />
         {/* SSO callback — processes token from IdP redirect, no auth required */}
         <Route path="/sso-callback" element={<SsoCallbackPage />} />
         <Route

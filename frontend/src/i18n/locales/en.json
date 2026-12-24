@@ -5970,7 +5970,7 @@
     "phase116Item0Title": "Project & Pitch Templates",
     "phase116Item0Desc": "Clone a project or save it as a template for new ones, and pre-fill a pitch from a pitch template. History such as members, comments and work logs is not copied.",
     "phase116Item1Title": "Public Share Links",
-    "phase116Item1Desc": "Tokenized, revocable, no-login links for pitches, hill charts and the roadmap.",
+    "phase116Item1Desc": "Publish a read-only link to a pitch, a hill chart or a roadmap. Links can expire, can be switched off at any time, and are never indexed by search engines.",
     "phase116Item2Title": "Guest Access",
     "phase116Item2Desc": "Invite an external stakeholder into a single project without giving them the rest of the workspace.",
     "shipped1122Title": "Accurate Hill Charts & Broader Attachment Support",
@@ -9603,5 +9603,48 @@
       "selectFirst": "Please select a task",
       "loadTasksFailed": "Failed to load available tasks"
     }
+  },
+  "share": {
+    "button": "Share",
+    "pageTitle": "Shared view",
+    "pageDescription": "A read-only view shared from ShipFlow",
+    "progress": "Progress",
+    "noScopes": "No scopes yet.",
+    "noEpics": "Nothing on the roadmap yet.",
+    "roadmapTitle": "Roadmap",
+    "appetite": "Appetite: {{days}} days",
+    "section": {
+      "description": "Description",
+      "problemStatement": "Problem",
+      "solution": "Solution",
+      "rabbitHoles": "Rabbit holes",
+      "risks": "Risks",
+      "noGos": "No-gos"
+    },
+    "unavailableTitle": "This link is not available",
+    "unavailableText": "It may have expired or been switched off. Ask the person who sent it for a new one.",
+    "footer": "Read-only view shared from ShipFlow",
+    "failed": "Could not update the share link",
+    "revoked": "Link switched off",
+    "copied": "Link copied",
+    "copyFailed": "Could not copy. Select the link and copy it.",
+    "warning": {
+      "PITCH": "Anyone with the link can read this pitch's text and scope progress without signing in.",
+      "HILL_CHART": "Anyone with the link can see the pitch title and scope progress without signing in.",
+      "ROADMAP": "Anyone with the link can see this project's epics and pitch titles without signing in."
+    },
+    "expires": "Expires after",
+    "days": "{{days}} days",
+    "never": "No expiry",
+    "create": "Create link",
+    "linkLabel": "Share link",
+    "copy": "Copy link",
+    "onlyOnce": "Copy it now: the link cannot be shown again.",
+    "activeLinks": "Active links",
+    "noLinks": "No active links.",
+    "createdBy": "Created by {{name}} on {{date}}",
+    "expiresOn": "Expires {{date}}",
+    "views": "Views: {{total}}",
+    "revoke": "Switch off"
   }
 }

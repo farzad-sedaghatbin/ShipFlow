@@ -28,6 +28,7 @@ import { EntityHistoryDialog } from '../components/EntityHistoryDialog';
 import { useToast, useProject, useAuth, useBreadcrumbLabel } from '../contexts';
 import { MoveToProjectDialog } from '../components/MoveToProjectDialog';
 import SaveAsTemplateDialog from '../components/SaveAsTemplateDialog';
+import ShareDialog from '../components/ShareDialog';
 import { getUserFriendlyError } from '../utils/errorMessages';
 import { Button } from '../components/ui/button';
 import { FolderInput } from 'lucide-react';
@@ -627,6 +628,7 @@ export default function PitchDetail() {
       {canSaveTemplate && (
         <div className="flex flex-wrap justify-end gap-2 mb-2">
           {pitch.projectId != null && <SaveAsTemplateDialog pitch={{ ...pitch, projectId: pitch.projectId }} />}
+          <ShareDialog resourceType="PITCH" resourceId={pitch.id} />
           {isAdmin && (
             <Button variant="outline" size="sm" onClick={() => setMoveDialogOpen(true)}>
               <FolderInput className="h-4 w-4 mr-2" />

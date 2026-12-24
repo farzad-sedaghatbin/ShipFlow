@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
+import ShareDialog from '../components/ShareDialog';
 import { Plus, AlertCircle, Info, X } from 'lucide-react';
 import { HillChart } from '../components/HillChart';
 import { hillChartApi } from '../services/hillChartApi';
@@ -226,10 +227,13 @@ export const PitchHillChart: React.FC = () => {
             <p className="text-lg text-muted-foreground mt-1">{pitch.title}</p>
           )}
         </div>
-        <Button onClick={handleAddPoint} className="gap-2">
-          <Plus className="h-4 w-4" />
-          {t('pitchHillChart.addScope')}
-        </Button>
+        <div className="flex flex-wrap items-center gap-2">
+          {pitch && <ShareDialog resourceType="HILL_CHART" resourceId={pitch.id} />}
+          <Button onClick={handleAddPoint} className="gap-2">
+            <Plus className="h-4 w-4" />
+            {t('pitchHillChart.addScope')}
+          </Button>
+        </div>
       </div>
 
       {error && (
