@@ -29,7 +29,7 @@ COPY --from=frontend-builder /app/frontend/dist ./src/main/resources/static
 RUN mvn clean package -DskipTests -B
 
 # Runtime stage (glibc-based for onnxruntime)
-FROM eclipse-temurin:21.0.12_8-jre-jammy
+FROM eclipse-temurin:21.0.13.1_2-jre-jammy
 LABEL org.opencontainers.image.licenses="Elastic-2.0"
 WORKDIR /app
 
