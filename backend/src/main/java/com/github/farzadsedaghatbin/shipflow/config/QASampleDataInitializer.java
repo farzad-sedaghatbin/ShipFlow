@@ -21,7 +21,7 @@ import org.springframework.transaction.annotation.Transactional;
 @Component
 @RequiredArgsConstructor
 @Slf4j
-@Order(2) // Run after SampleDataInitializer but before KnowledgeSeeder
+@Order(3) // Needs the pitches from SampleDataInitializer (2); runs before KnowledgeSeeder (4)
 @ConditionalOnProperty(name = "app.sample-data.enabled", havingValue = "true")
 public class QASampleDataInitializer implements CommandLineRunner {
 

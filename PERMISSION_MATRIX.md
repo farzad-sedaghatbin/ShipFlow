@@ -120,6 +120,12 @@ ShapeUp Tracker uses a 4-tier role model with fine-grained permissions:
 
 ---
 
+## Guest accounts
+
+`GUEST` is for external stakeholders and is not a column of the matrix above: it has no permissions at all. A guest is pinned to one project and may only call the guest portal (`/api/guest/**`), read their own session and preferences, and change their password. `GuestAccessFilter` refuses every other request, so a new endpoint is closed to guests until it is added to its allow list. Administrators and managers invite guests from **Project Settings → Guests**; the role cannot be assigned from User Management.
+
+---
+
 ## Role Migration
 
 Previous roles were automatically migrated to the new 4-tier model:

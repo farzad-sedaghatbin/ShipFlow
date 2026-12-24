@@ -408,6 +408,9 @@ public class ProjectService {
         .orElseThrow(() -> new ResourceNotFoundException("Project not found: " + projectId));
     User targetUser = userRepository.findById(userId)
         .orElseThrow(() -> new ResourceNotFoundException("User not found: " + userId));
+    if (targetUser.getRole() == UserRole.GUEST) {
+      throw new IllegalArgumentException("A guest sees one project; invite them from that project instead");
+    }
 
     // Check if assignment already exists
     Optional<UserProject> existing = userProjectRepository.findByUserIdAndProjectId(userId, projectId);

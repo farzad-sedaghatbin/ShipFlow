@@ -138,7 +138,12 @@ export default function Login() {
     const { token, userId, username: user, role, personId, personName } = response;
     login(token, { userId, username: user, role, personId, personName });
     showSuccess(t('login.loginSuccess'));
-    setShowPostLoginPrompts(true);
+    // Guests may not register passkeys, so they go straight to their portal
+    if (role === 'GUEST') {
+      goToDestination();
+    } else {
+      setShowPostLoginPrompts(true);
+    }
   };
 
   const onSubmit = async (data: LoginFormData) => {

@@ -102,12 +102,12 @@ const releases: Release[] = [
       {
         icon: <Link2 className="h-5 w-5" />,
         title: 'Public Share Links',
-        description: 'Tokenized, revocable, no-login links for pitches, hill charts and the roadmap.',
+        description: 'Publish a read-only link to a pitch, a hill chart or a roadmap. Links can expire, can be switched off at any time, and are never indexed by search engines.',
       },
       {
         icon: <Users className="h-5 w-5" />,
         title: 'Guest Access',
-        description: 'Invite an external stakeholder into a single project without giving them the rest of the workspace.',
+        description: 'Invite an external stakeholder to one project: they sign in and read its shaped pitches, progress and roadmap, and nothing else.',
       },
     ],
   },

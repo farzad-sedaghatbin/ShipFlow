@@ -49,6 +49,8 @@ registerRoute(
 // ordinary requests sit "pending". Registered before the GET /api/** route so it
 // wins (Workbox uses the first matching route).
 registerRoute(({ url }) => url.pathname === '/api/notifications/stream', new NetworkOnly(), 'GET');
+// A revoked share link must stop working at once, so it is never served from a cache.
+registerRoute(({ url }) => url.pathname.startsWith('/api/public/share/'), new NetworkOnly(), 'GET');
 
 // ─── Read-through cache for GET /api/** ────────────────────────────────────
 // Network-first: always try live data first (8s timeout), fall back to the
