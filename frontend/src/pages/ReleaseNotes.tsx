@@ -89,10 +89,32 @@ interface Release {
 
 const releases: Release[] = [
   {
-    version: '1.16.0',
+    version: '1.17.0',
     date: 'Coming soon',
-    title: 'Time to Value',
+    title: 'Dev Loop',
     upcoming: true,
+    highlights: [
+      {
+        icon: <GitBranch className="h-5 w-5" />,
+        title: 'GitHub Issues Two-Way Sync',
+        description: 'Keep GitHub Issues and ShipFlow tasks in step: changes on either side show up on the other.',
+      },
+      {
+        icon: <GitBranch className="h-5 w-5" />,
+        title: 'Branch & PR Status Automation',
+        description: 'A branch moves its task to In Progress, a pull request to In Review, and a merge to Done.',
+      },
+      {
+        icon: <GitBranch className="h-5 w-5" />,
+        title: 'GitLab Repository Parity',
+        description: 'Pick GitLab repositories the same way as GitHub ones, including Wise Architecture, with GitLab and Azure DevOps tokens managed in Organization Settings.',
+      },
+    ],
+  },
+  {
+    version: '1.16.0',
+    date: 'December 24, 2026',
+    title: 'Time to Value',
     highlights: [
       {
         icon: <Layers className="h-5 w-5" />,
