@@ -59,6 +59,7 @@ public class DocumentService {
       Map.entry("doc", "application/msword"),
       Map.entry("txt", "text/plain"),
       Map.entry("md", "text/markdown"),
+      Map.entry("zip", "application/zip"),
       // Images
       Map.entry("jpg", "image/jpeg"),
       Map.entry("jpeg", "image/jpeg"),
@@ -77,7 +78,7 @@ public class DocumentService {
    * Allowed media file extensions for bug report attachments.
    */
   private static final java.util.Set<String> ALLOWED_MEDIA_TYPES = java.util.Set.of(
-      "jpg", "jpeg", "png", "gif", "webp", "svg", "mp4", "webm", "mov", "avi", "txt"
+      "jpg", "jpeg", "png", "gif", "webp", "svg", "mp4", "webm", "mov", "avi", "txt", "zip"
   );
 
   private final UploadedDocumentRepository documentRepository;

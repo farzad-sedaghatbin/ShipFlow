@@ -11,6 +11,7 @@ import java.util.stream.Collectors;
 import com.github.farzadsedaghatbin.shipflow.entity.Person;
 import com.github.farzadsedaghatbin.shipflow.entity.Pitch;
 import com.github.farzadsedaghatbin.shipflow.entity.Task;
+import com.github.farzadsedaghatbin.shipflow.entity.enums.TaskStatus;
 import com.github.farzadsedaghatbin.shipflow.entity.User;
 import com.github.farzadsedaghatbin.shipflow.entity.WorkLog;
 import com.github.farzadsedaghatbin.shipflow.repository.PersonRepository;
@@ -40,6 +41,7 @@ public class WorkLogService {
   private final ApplicationEventPublisher eventPublisher;
   private final AICacheService cacheService;
   private final MessageService messageService;
+  private final TaskService taskService;
 
   public Page<WorkLogDTO> getAllWorkLogs(Pageable pageable) {
     return workLogRepository.findAll(pageable).map(this::toDTO);
@@ -175,6 +177,15 @@ public class WorkLogService {
     // Invalidate risk analysis cache since hours changed
     if (pitch != null) {
       invalidateCacheForPitch(pitch);
+    }
+
+    // Work was logged on a task nobody has started: it is in progress now. Go through
+    // TaskService so status events and hill-chart progress behave as for a manual change.
+    if (task != null
+        && (task.getStatus() == TaskStatus.BACKLOG || task.getStatus() == TaskStatus.TODO)
+        && request.getHoursSpent() != null
+        && request.getHoursSpent().signum() > 0) {
+      taskService.updateTaskStatus(task.getId(), TaskStatus.IN_PROGRESS);
     }
 
     return toDTO(saved);

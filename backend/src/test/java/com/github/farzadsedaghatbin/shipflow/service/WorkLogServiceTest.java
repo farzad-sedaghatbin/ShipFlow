@@ -10,6 +10,7 @@ import com.github.farzadsedaghatbin.shipflow.dto.WorkLogDTO;
 import com.github.farzadsedaghatbin.shipflow.entity.Person;
 import com.github.farzadsedaghatbin.shipflow.entity.Pitch;
 import com.github.farzadsedaghatbin.shipflow.entity.Task;
+import com.github.farzadsedaghatbin.shipflow.entity.enums.TaskStatus;
 import com.github.farzadsedaghatbin.shipflow.entity.WorkLog;
 import com.github.farzadsedaghatbin.shipflow.repository.PersonRepository;
 import com.github.farzadsedaghatbin.shipflow.repository.PitchRepository;
@@ -55,6 +56,9 @@ class WorkLogServiceTest {
 
   @Mock
   private MessageService messageService;
+
+  @Mock
+  private TaskService taskService;
 
   @InjectMocks
   private WorkLogService workLogService;
@@ -189,6 +193,44 @@ class WorkLogServiceTest {
     assertThat(result).isNotNull();
     verify(workLogRepository).save(any(WorkLog.class));
     verify(taskRepository).findById(1L);
+  }
+
+  @Test
+  void createWorkLog_OnUnstartedTask_MovesItToInProgress() {
+    CreateWorkLogRequest req = new CreateWorkLogRequest();
+    req.setPersonId(1L);
+    req.setTaskId(1L);
+    req.setDate(LocalDate.now());
+    req.setHoursSpent(BigDecimal.valueOf(2));
+    testTask.setStatus(TaskStatus.TODO);
+    WorkLog saved = WorkLog.builder().id(3L).person(testPerson).task(testTask).date(LocalDate.now())
+        .hoursSpent(BigDecimal.valueOf(2)).build();
+    when(personRepository.findById(1L)).thenReturn(Optional.of(testPerson));
+    when(taskRepository.findById(1L)).thenReturn(Optional.of(testTask));
+    when(workLogRepository.save(any(WorkLog.class))).thenReturn(saved);
+
+    workLogService.createWorkLog(req);
+
+    verify(taskService).updateTaskStatus(testTask.getId(), TaskStatus.IN_PROGRESS);
+  }
+
+  @Test
+  void createWorkLog_OnTaskAlreadyInReview_LeavesStatusAlone() {
+    CreateWorkLogRequest req = new CreateWorkLogRequest();
+    req.setPersonId(1L);
+    req.setTaskId(1L);
+    req.setDate(LocalDate.now());
+    req.setHoursSpent(BigDecimal.valueOf(2));
+    testTask.setStatus(TaskStatus.IN_REVIEW);
+    WorkLog saved = WorkLog.builder().id(3L).person(testPerson).task(testTask).date(LocalDate.now())
+        .hoursSpent(BigDecimal.valueOf(2)).build();
+    when(personRepository.findById(1L)).thenReturn(Optional.of(testPerson));
+    when(taskRepository.findById(1L)).thenReturn(Optional.of(testTask));
+    when(workLogRepository.save(any(WorkLog.class))).thenReturn(saved);
+
+    workLogService.createWorkLog(req);
+
+    verify(taskService, never()).updateTaskStatus(any(), any());
   }
 
   @Test

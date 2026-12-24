@@ -33,9 +33,9 @@ import org.springframework.transaction.annotation.Transactional;
  *   <li>Otherwise deny.</li>
  * </ol>
  *
- * <p>Note: {@code space.projectId} scopes the space to a project for listing
- * purposes, but per-space access resolution uses the RBAC fallback above.
- * // future: project-membership-based access
+ * <p>A space with a {@code projectId} is restricted to people who can access that project
+ * (direct, owner or team); the global RBAC fallback alone no longer opens it. An explicit
+ * per-space grant still wins, so an admin can deliberately share it wider.
  */
 @Service
 @RequiredArgsConstructor
@@ -45,6 +45,7 @@ public class WikiPermissionService {
   private final UserRepository userRepository;
   private final WikiSpacePermissionRepository wikiSpacePermissionRepository;
   private final PermissionService permissionService;
+  private final UserService userService;
 
   /**
    * Returns {@code true} if {@code userId} may read {@code space}.
@@ -214,6 +215,18 @@ public class WikiPermissionService {
     log.debug(
         "WikiPermissionService: RBAC fallback for user {} (role {}) on space {} — read={}, write={}",
         userId, roleName, space.getId(), rbacRead, rbacWrite);
+
+    // Step 4: a space linked to a project is restricted to that project's people. Without an
+    // explicit grant (step 2), a user who cannot see the project cannot see its wiki either.
+    if (space.getProjectId() != null && (rbacRead || rbacWrite)) {
+      java.util.Set<Long> accessible = userService.getAccessibleProjectIdsForUser(userId);
+      if (accessible != null && !accessible.contains(space.getProjectId())) {
+        log.debug(
+            "WikiPermissionService: user {} has no access to project {} — denying space {}",
+            userId, space.getProjectId(), space.getId());
+        return AccessResult.deny();
+      }
+    }
 
     return new AccessResult(rbacRead, rbacWrite);
   }

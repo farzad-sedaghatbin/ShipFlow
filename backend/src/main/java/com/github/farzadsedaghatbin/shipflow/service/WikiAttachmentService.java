@@ -191,7 +191,7 @@ public class WikiAttachmentService {
 
   private String resolveContentType(MultipartFile file) {
     String ct = file.getContentType();
-    if (ct != null && !ct.isBlank()) return ct;
+    if (ct != null && !ct.isBlank() && !"application/octet-stream".equals(ct)) return ct;
     String name = file.getOriginalFilename();
     if (name != null) {
       String ext =
@@ -208,6 +208,11 @@ public class WikiAttachmentService {
         case "gif" -> "image/gif";
         case "webp" -> "image/webp";
         case "svg" -> "image/svg+xml";
+        case "zip" -> "application/zip";
+        case "json" -> "application/json";
+        case "csv" -> "text/csv";
+        case "xls" -> "application/vnd.ms-excel";
+        case "xlsx" -> "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
         default -> "application/octet-stream";
       };
     }
