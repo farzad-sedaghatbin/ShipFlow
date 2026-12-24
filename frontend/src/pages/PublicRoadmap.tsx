@@ -113,6 +113,16 @@ export default function PublicRoadmap() {
 
   const recentlyShipped: RoadmapRelease[] = [
     {
+      version: '1.16.0',
+      date: 'December 24, 2026',
+      title: t('publicRoadmap.shipped1160Title'),
+      highlights: [
+        { icon: <Layers className="h-5 w-5" />, title: t('publicRoadmap.shipped1160Item0Title'), description: t('publicRoadmap.shipped1160Item0Desc') },
+        { icon: <Link2 className="h-5 w-5" />, title: t('publicRoadmap.shipped1160Item1Title'), description: t('publicRoadmap.shipped1160Item1Desc') },
+        { icon: <Users className="h-5 w-5" />, title: t('publicRoadmap.shipped1160Item2Title'), description: t('publicRoadmap.shipped1160Item2Desc') },
+      ],
+    },
+    {
       version: '1.15.10',
       date: 'December 1, 2026',
       title: t('publicRoadmap.shipped11510Title'),
@@ -587,19 +597,18 @@ export default function PublicRoadmap() {
 
   const upcomingPhases: RoadmapPhase[] = [
     {
-      version: 'v1.16.0',
-      theme: t('publicRoadmap.phase116Theme'),
+      version: 'v1.17.0',
+      theme: t('publicRoadmap.phase117Theme'),
       status: 'planned',
       items: [
-        { icon: <Layers className="h-5 w-5" />, title: t('publicRoadmap.phase116Item0Title'), description: t('publicRoadmap.phase116Item0Desc') },
-        { icon: <Link2 className="h-5 w-5" />, title: t('publicRoadmap.phase116Item1Title'), description: t('publicRoadmap.phase116Item1Desc') },
-        { icon: <Users className="h-5 w-5" />, title: t('publicRoadmap.phase116Item2Title'), description: t('publicRoadmap.phase116Item2Desc') },
+        { icon: <GitBranch className="h-5 w-5" />, title: t('publicRoadmap.phase117Item0Title'), description: t('publicRoadmap.phase117Item0Desc') },
+        { icon: <GitBranch className="h-5 w-5" />, title: t('publicRoadmap.phase117Item1Title'), description: t('publicRoadmap.phase117Item1Desc') },
+        { icon: <GitBranch className="h-5 w-5" />, title: t('publicRoadmap.phase117Item2Title'), description: t('publicRoadmap.phase117Item2Desc') },
       ],
     },
   ];
 
   const futureVision = [
-    { icon: <GitBranch className="h-6 w-6" />, title: t('publicRoadmap.future117Title'), description: t('publicRoadmap.future117Desc') },
     { icon: <TrendingUp className="h-6 w-6" />, title: t('publicRoadmap.future118Title'), description: t('publicRoadmap.future118Desc') },
     { icon: <Lock className="h-6 w-6" />, title: t('publicRoadmap.future119Title'), description: t('publicRoadmap.future119Desc') },
     { icon: <BookOpen className="h-6 w-6" />, title: t('publicRoadmap.future120Title'), description: t('publicRoadmap.future120Desc') },

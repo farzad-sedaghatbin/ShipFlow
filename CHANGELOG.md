@@ -4,6 +4,8 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+## [1.16.0] - 2026-12-24
+
 ### Fixed
 - **Zip files can be attached again.** Wiki uploads now fall back to the file extension when the browser reports a generic type (`application/octet-stream`), the shared storage allowlist also accepts `application/x-zip` and `multipart/x-zip`, and bug-report attachments allow `.zip`. Pitch/meeting documents and planning attachments are unchanged.
 - **A wiki space linked to a project is now restricted to that project's people.** Previously any role with global wiki permission could open every space; now a project-linked space needs access to that project (direct, owner or team). Admins and explicit per-space grants are unaffected. Test: `WikiPermissionServiceTest`.
