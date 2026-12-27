@@ -4,6 +4,9 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+### Fixed
+- **The Health Overview "days left" card no longer shows garbled text.** Three labels used ICU plural syntax, which the app's i18next setup does not parse; they now use i18next plural keys, and the two Scrum at-risk/critical story messages are now translated into Persian. `scripts/validate-i18n.js` recognises plural keys. Test: `CycleHealthSummary.test.tsx`.
+
 ## [1.16.0] - 2026-12-24
 
 ### Fixed
