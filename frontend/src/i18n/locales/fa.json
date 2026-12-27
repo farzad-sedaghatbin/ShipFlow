@@ -3004,10 +3004,15 @@
     "specificCycle": "سیکل خاص",
     "subtitle": "یک نمای ساده برای ذینفعان که وضعیت پیچ، سطوح ریسک و پیشرفت را در یک نگاه نشان می‌دهد.",
     "title": "نمای کلی سلامت پیچ",
+    "criticalStoriesMessage_one": "{{count}} استوری بحرانی نیازمند اقدام فوری است",
+    "criticalStoriesMessage_other": "{{count}} استوری بحرانی نیازمند اقدام فوری است",
+    "atRiskStoriesMessage_one": "{{count}} استوری در معرض خطر است - دقیق پیگیری کنید",
+    "atRiskStoriesMessage_other": "{{count}} استوری در معرض خطر است - دقیق پیگیری کنید",
     "statHealthy": "سالم",
     "statAtRisk": "در معرض خطر",
     "statCritical": "بحرانی",
-    "daysLeft": "{{count, plural, one {روز باقی‌مانده} other {روز باقی‌مانده}}}",
+    "daysLeft_one": "روز باقی‌مانده",
+    "daysLeft_other": "روز باقی‌مانده",
     "endsToday": "امروز پایان می‌یابد"
   },
   "helpGuides": {

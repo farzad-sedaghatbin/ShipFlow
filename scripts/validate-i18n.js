@@ -428,8 +428,9 @@ class I18nValidator {
     this.logSection('🔗 Cross-Referencing Code Usage with Translation Files');
     
     for (const key of this.usedKeys) {
-      const inEn = this.enKeys.has(key);
-      const inFa = this.faKeys.has(key);
+      // t('key', { count }) resolves to key_one / key_other (i18next plurals)
+      const inEn = this.enKeys.has(key) || this.enKeys.has(`${key}_other`);
+      const inFa = this.faKeys.has(key) || this.faKeys.has(`${key}_other`);
       
       if (!inEn && !inFa) {
         this.issues.missingInBoth.push(key);
